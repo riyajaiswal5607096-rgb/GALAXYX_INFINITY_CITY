@@ -1,0 +1,23 @@
+# Godot 4+ auto-generated cache and local editor state
+.godot/
+.import/
+
+# Godot Mono / C# (not used, kept as safeguard)
+.mono/
+data_*/
+
+# Windows & OS clutter
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+*.tmp
+*.log
+
+# Build exports (created later when exporting Windows .exe)
+builds/
+exports/
+*.exe
+*.pck
+*.console.exe
