@@ -1,78 +1,26 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://characters/hero_nova.gd" id="1_hero_script"]
+[ext_resource type="PackedScene" path="res://assets/models/hero_nova/hero_nova_base.glb" id="2_hero_base"]
+[ext_resource type="Material" path="res://assets/materials/hero_nova/mat_armor_plates.tres" id="3_mat_armor"]
+[ext_resource type="Material" path="res://assets/materials/hero_nova/mat_undersuit.tres" id="4_mat_undersuit"]
+[ext_resource type="Material" path="res://assets/materials/hero_nova/mat_helmet.tres" id="5_mat_helmet"]
+[ext_resource type="Material" path="res://assets/materials/hero_nova/mat_gear.tres" id="6_mat_gear"]
+[ext_resource type="Material" path="res://assets/materials/hero_nova/mat_glow_cyan.tres" id="7_mat_cyan"]
+[ext_resource type="Material" path="res://assets/materials/hero_nova/mat_glow_magenta.tres" id="8_mat_magenta"]
+[ext_resource type="PackedScene" path="res://assets/models/hero_nova/armor/armor_helmet.glb" id="9_armor_helmet"]
+[ext_resource type="PackedScene" path="res://assets/models/hero_nova/armor/armor_chest.glb" id="10_armor_chest"]
+[ext_resource type="PackedScene" path="res://assets/models/hero_nova/armor/armor_belt.glb" id="11_armor_belt"]
+[ext_resource type="PackedScene" path="res://assets/models/hero_nova/armor/armor_shoulder_l.glb" id="12_armor_shoulder_l"]
+[ext_resource type="PackedScene" path="res://assets/models/hero_nova/armor/armor_shoulder_r.glb" id="13_armor_shoulder_r"]
+[ext_resource type="PackedScene" path="res://assets/models/hero_nova/armor/armor_gauntlet_l.glb" id="14_armor_gauntlet_l"]
+[ext_resource type="PackedScene" path="res://assets/models/hero_nova/armor/armor_gauntlet_r.glb" id="15_armor_gauntlet_r"]
+[ext_resource type="PackedScene" path="res://assets/models/hero_nova/armor/armor_shin_l.glb" id="16_armor_shin_l"]
+[ext_resource type="PackedScene" path="res://assets/models/hero_nova/armor/armor_shin_r.glb" id="17_armor_shin_r"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
-radius = 0.38
-height = 1.8
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_suit_dark"]
-albedo_color = Color(0.09, 0.13, 0.24, 1)
-metallic = 0.55
-roughness = 0.35
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_suit_armor"]
-albedo_color = Color(0.16, 0.22, 0.38, 1)
-metallic = 0.65
-roughness = 0.28
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_glow_cyan"]
-albedo_color = Color(0.0, 0.92, 1.0, 1)
-emission_enabled = true
-emission = Color(0.0, 0.88, 1.0, 1)
-emission_energy_multiplier = 2.6
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_glow_magenta"]
-albedo_color = Color(1.0, 0.22, 0.62, 1)
-emission_enabled = true
-emission = Color(1.0, 0.22, 0.62, 1)
-emission_energy_multiplier = 2.1
-
-[sub_resource type="BoxMesh" id="BoxMesh_chest"]
-material = SubResource("StandardMaterial3D_suit_armor")
-size = Vector3(0.56, 0.62, 0.32)
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_core"]
-material = SubResource("StandardMaterial3D_glow_cyan")
-top_radius = 0.1
-bottom_radius = 0.1
-height = 0.06
-radial_segments = 16
-
-[sub_resource type="BoxMesh" id="BoxMesh_belt"]
-material = SubResource("StandardMaterial3D_glow_magenta")
-size = Vector3(0.58, 0.1, 0.34)
-
-[sub_resource type="BoxMesh" id="BoxMesh_pack"]
-material = SubResource("StandardMaterial3D_suit_dark")
-size = Vector3(0.36, 0.42, 0.16)
-
-[sub_resource type="BoxMesh" id="BoxMesh_thruster_glow"]
-material = SubResource("StandardMaterial3D_glow_cyan")
-size = Vector3(0.08, 0.16, 0.06)
-
-[sub_resource type="SphereMesh" id="SphereMesh_head"]
-material = SubResource("StandardMaterial3D_suit_armor")
-radius = 0.21
-height = 0.42
-
-[sub_resource type="BoxMesh" id="BoxMesh_visor"]
-material = SubResource("StandardMaterial3D_glow_cyan")
-size = Vector3(0.28, 0.1, 0.12)
-
-[sub_resource type="BoxMesh" id="BoxMesh_shoulder"]
-material = SubResource("StandardMaterial3D_glow_cyan")
-size = Vector3(0.2, 0.14, 0.28)
-
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_arm"]
-material = SubResource("StandardMaterial3D_suit_dark")
-radius = 0.09
-height = 0.56
-
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_leg"]
-material = SubResource("StandardMaterial3D_suit_dark")
-radius = 0.11
-height = 0.72
+radius = 0.36
+height = 1.82
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_cam"]
 radius = 0.28
@@ -83,83 +31,124 @@ collision_mask = 1
 script = ExtResource("1_hero_script")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.91, 0)
 shape = SubResource("CapsuleShape3D_body")
 
 [node name="VisualRoot" type="Node3D" parent="."]
 
-[node name="Torso" type="Node3D" parent="VisualRoot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+[node name="HeroModel" parent="VisualRoot" instance=ExtResource("2_hero_base")]
+transform = Transform3D(-1, 0, -8.74228e-08, 0, 1, 0, 8.74228e-08, 0, -1, 0, 0, 0)
 
-[node name="ChestMesh" type="MeshInstance3D" parent="VisualRoot/Torso"]
-mesh = SubResource("BoxMesh_chest")
+[node name="Mannequin" parent="VisualRoot/HeroModel/Rig/Skeleton3D" index="0"]
+surface_material_override/0 = ExtResource("3_mat_armor")
+surface_material_override/1 = ExtResource("4_mat_undersuit")
+surface_material_override/2 = ExtResource("5_mat_helmet")
+surface_material_override/3 = ExtResource("6_mat_gear")
+surface_material_override/4 = ExtResource("6_mat_gear")
 
-[node name="ChestCore" type="MeshInstance3D" parent="VisualRoot/Torso"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.08, -0.15)
-mesh = SubResource("CylinderMesh_core")
+[node name="HeadArmorAttach" type="BoneAttachment3D" parent="VisualRoot/HeroModel/Rig/Skeleton3D"]
+bone_name = "DEF-head"
+bone_idx = 6
 
-[node name="BeltMesh" type="MeshInstance3D" parent="VisualRoot/Torso"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.28, 0)
-mesh = SubResource("BoxMesh_belt")
+[node name="HelmetMesh" parent="VisualRoot/HeroModel/Rig/Skeleton3D/HeadArmorAttach" instance=ExtResource("9_armor_helmet")]
 
-[node name="ThrusterPack" type="MeshInstance3D" parent="VisualRoot/Torso"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.2)
-mesh = SubResource("BoxMesh_pack")
+[node name="ArmorHelmet" parent="VisualRoot/HeroModel/Rig/Skeleton3D/HeadArmorAttach/HelmetMesh" index="0"]
+surface_material_override/0 = ExtResource("5_mat_helmet")
+surface_material_override/1 = ExtResource("7_mat_cyan")
+surface_material_override/2 = ExtResource("8_mat_magenta")
 
-[node name="ThrusterGlowL" type="MeshInstance3D" parent="VisualRoot/Torso/ThrusterPack"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, -0.12, 0.07)
-mesh = SubResource("BoxMesh_thruster_glow")
+[node name="ChestArmorAttach" type="BoneAttachment3D" parent="VisualRoot/HeroModel/Rig/Skeleton3D"]
+bone_name = "DEF-spine.003"
+bone_idx = 4
 
-[node name="ThrusterGlowR" type="MeshInstance3D" parent="VisualRoot/Torso/ThrusterPack"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, -0.12, 0.07)
-mesh = SubResource("BoxMesh_thruster_glow")
+[node name="ChestMesh" parent="VisualRoot/HeroModel/Rig/Skeleton3D/ChestArmorAttach" instance=ExtResource("10_armor_chest")]
 
-[node name="HeadMesh" type="MeshInstance3D" parent="VisualRoot/Torso"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.54, 0)
-mesh = SubResource("SphereMesh_head")
+[node name="ArmorChest" parent="VisualRoot/HeroModel/Rig/Skeleton3D/ChestArmorAttach/ChestMesh" index="0"]
+surface_material_override/0 = ExtResource("3_mat_armor")
+surface_material_override/1 = ExtResource("7_mat_cyan")
+surface_material_override/2 = ExtResource("8_mat_magenta")
 
-[node name="VisorMesh" type="MeshInstance3D" parent="VisualRoot/Torso/HeadMesh"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -0.16)
-mesh = SubResource("BoxMesh_visor")
+[node name="CoreLight" type="OmniLight3D" parent="VisualRoot/HeroModel/Rig/Skeleton3D/ChestArmorAttach"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.22)
+light_color = Color(0, 0.9, 1, 1)
+light_energy = 0.35
+omni_range = 1.8
 
-[node name="ShoulderL" type="MeshInstance3D" parent="VisualRoot/Torso"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.37, 0.24, 0)
-mesh = SubResource("BoxMesh_shoulder")
+[node name="BeltArmorAttach" type="BoneAttachment3D" parent="VisualRoot/HeroModel/Rig/Skeleton3D"]
+bone_name = "DEF-hips"
+bone_idx = 1
 
-[node name="ShoulderR" type="MeshInstance3D" parent="VisualRoot/Torso"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.37, 0.24, 0)
-mesh = SubResource("BoxMesh_shoulder")
+[node name="BeltMesh" parent="VisualRoot/HeroModel/Rig/Skeleton3D/BeltArmorAttach" instance=ExtResource("11_armor_belt")]
 
-[node name="LeftArmPivot" type="Node3D" parent="VisualRoot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.38, 1.24, 0)
+[node name="ArmorBelt" parent="VisualRoot/HeroModel/Rig/Skeleton3D/BeltArmorAttach/BeltMesh" index="0"]
+surface_material_override/0 = ExtResource("3_mat_armor")
+surface_material_override/1 = ExtResource("7_mat_cyan")
+surface_material_override/2 = ExtResource("8_mat_magenta")
 
-[node name="ArmMesh" type="MeshInstance3D" parent="VisualRoot/LeftArmPivot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.24, 0)
-mesh = SubResource("CapsuleMesh_arm")
+[node name="ShoulderLAttach" type="BoneAttachment3D" parent="VisualRoot/HeroModel/Rig/Skeleton3D"]
+bone_name = "DEF-upper_arm.L"
+bone_idx = 8
 
-[node name="RightArmPivot" type="Node3D" parent="VisualRoot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.38, 1.24, 0)
+[node name="ShoulderLMesh" parent="VisualRoot/HeroModel/Rig/Skeleton3D/ShoulderLAttach" instance=ExtResource("12_armor_shoulder_l")]
 
-[node name="ArmMesh" type="MeshInstance3D" parent="VisualRoot/RightArmPivot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.24, 0)
-mesh = SubResource("CapsuleMesh_arm")
+[node name="ArmorShoulder" parent="VisualRoot/HeroModel/Rig/Skeleton3D/ShoulderLAttach/ShoulderLMesh" index="0"]
+surface_material_override/0 = ExtResource("3_mat_armor")
+surface_material_override/1 = ExtResource("7_mat_cyan")
 
-[node name="LeftLegPivot" type="Node3D" parent="VisualRoot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 0.72, 0)
+[node name="ShoulderRAttach" type="BoneAttachment3D" parent="VisualRoot/HeroModel/Rig/Skeleton3D"]
+bone_name = "DEF-upper_arm.R"
+bone_idx = 27
 
-[node name="LegMesh" type="MeshInstance3D" parent="VisualRoot/LeftLegPivot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.36, 0)
-mesh = SubResource("CapsuleMesh_leg")
+[node name="ShoulderRMesh" parent="VisualRoot/HeroModel/Rig/Skeleton3D/ShoulderRAttach" instance=ExtResource("13_armor_shoulder_r")]
 
-[node name="RightLegPivot" type="Node3D" parent="VisualRoot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 0.72, 0)
+[node name="ArmorShoulder" parent="VisualRoot/HeroModel/Rig/Skeleton3D/ShoulderRAttach/ShoulderRMesh" index="0"]
+surface_material_override/0 = ExtResource("3_mat_armor")
+surface_material_override/1 = ExtResource("7_mat_cyan")
 
-[node name="LegMesh" type="MeshInstance3D" parent="VisualRoot/RightLegPivot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.36, 0)
-mesh = SubResource("CapsuleMesh_leg")
+[node name="GauntletLAttach" type="BoneAttachment3D" parent="VisualRoot/HeroModel/Rig/Skeleton3D"]
+bone_name = "DEF-forearm.L"
+bone_idx = 9
+
+[node name="GauntletLMesh" parent="VisualRoot/HeroModel/Rig/Skeleton3D/GauntletLAttach" instance=ExtResource("14_armor_gauntlet_l")]
+
+[node name="ArmorGauntlet" parent="VisualRoot/HeroModel/Rig/Skeleton3D/GauntletLAttach/GauntletLMesh" index="0"]
+surface_material_override/0 = ExtResource("6_mat_gear")
+surface_material_override/1 = ExtResource("7_mat_cyan")
+
+[node name="GauntletRAttach" type="BoneAttachment3D" parent="VisualRoot/HeroModel/Rig/Skeleton3D"]
+bone_name = "DEF-forearm.R"
+bone_idx = 28
+
+[node name="GauntletRMesh" parent="VisualRoot/HeroModel/Rig/Skeleton3D/GauntletRAttach" instance=ExtResource("15_armor_gauntlet_r")]
+
+[node name="ArmorGauntlet" parent="VisualRoot/HeroModel/Rig/Skeleton3D/GauntletRAttach/GauntletRMesh" index="0"]
+surface_material_override/0 = ExtResource("6_mat_gear")
+surface_material_override/1 = ExtResource("7_mat_cyan")
+
+[node name="ShinLAttach" type="BoneAttachment3D" parent="VisualRoot/HeroModel/Rig/Skeleton3D"]
+bone_name = "DEF-shin.L"
+bone_idx = 46
+
+[node name="ShinLMesh" parent="VisualRoot/HeroModel/Rig/Skeleton3D/ShinLAttach" instance=ExtResource("16_armor_shin_l")]
+
+[node name="ArmorShin" parent="VisualRoot/HeroModel/Rig/Skeleton3D/ShinLAttach/ShinLMesh" index="0"]
+surface_material_override/0 = ExtResource("3_mat_armor")
+surface_material_override/1 = ExtResource("8_mat_magenta")
+
+[node name="ShinRAttach" type="BoneAttachment3D" parent="VisualRoot/HeroModel/Rig/Skeleton3D"]
+bone_name = "DEF-shin.R"
+bone_idx = 50
+
+[node name="ShinRMesh" parent="VisualRoot/HeroModel/Rig/Skeleton3D/ShinRAttach" instance=ExtResource("17_armor_shin_r")]
+
+[node name="ArmorShin" parent="VisualRoot/HeroModel/Rig/Skeleton3D/ShinRAttach/ShinRMesh" index="0"]
+surface_material_override/0 = ExtResource("3_mat_armor")
+surface_material_override/1 = ExtResource("8_mat_magenta")
+
+[node name="AnimationTree" type="AnimationTree" parent="VisualRoot"]
 
 [node name="CameraPivot" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.949243, 0.314545, 0, -0.314545, 0.949243, 0, 1.45, 0)
+transform = Transform3D(1, 0, 0, 0, 0.949243, 0.314545, 0, -0.314545, 0.949243, 0, 1.48, 0)
 
 [node name="SpringArm3D" type="SpringArm3D" parent="CameraPivot"]
 shape = SubResource("SphereShape3D_cam")
@@ -170,3 +159,14 @@ margin = 0.25
 current = true
 fov = 68.0
 near = 0.1
+
+[editable path="VisualRoot/HeroModel"]
+[editable path="VisualRoot/HeroModel/Rig/Skeleton3D/HeadArmorAttach/HelmetMesh"]
+[editable path="VisualRoot/HeroModel/Rig/Skeleton3D/ChestArmorAttach/ChestMesh"]
+[editable path="VisualRoot/HeroModel/Rig/Skeleton3D/BeltArmorAttach/BeltMesh"]
+[editable path="VisualRoot/HeroModel/Rig/Skeleton3D/ShoulderLAttach/ShoulderLMesh"]
+[editable path="VisualRoot/HeroModel/Rig/Skeleton3D/ShoulderRAttach/ShoulderRMesh"]
+[editable path="VisualRoot/HeroModel/Rig/Skeleton3D/GauntletLAttach/GauntletLMesh"]
+[editable path="VisualRoot/HeroModel/Rig/Skeleton3D/GauntletRAttach/GauntletRMesh"]
+[editable path="VisualRoot/HeroModel/Rig/Skeleton3D/ShinLAttach/ShinLMesh"]
+[editable path="VisualRoot/HeroModel/Rig/Skeleton3D/ShinRAttach/ShinRMesh"]
