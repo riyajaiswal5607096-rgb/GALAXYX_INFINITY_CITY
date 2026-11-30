@@ -1,0 +1,10 @@
+[gd_resource type="StandardMaterial3D" load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/heroes/eyes/blue_eye.png" id="1_eye"]
+
+[resource]
+resource_name = "Mat_Eyes_HeroNova"
+albedo_texture = ExtResource("1_eye")
+metallic = 0.05
+roughness = 0.08
+texture_filter = 5
