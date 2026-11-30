@@ -1,0 +1,483 @@
+class_name HeroCharacter
+extends CharacterBody3D
+## Shared playable 3D superhero controller supporting all four GALAXYX heroes:
+## GTA-style camera-relative movement, smooth facing, sprinting, jumping,
+## gravity, collision-protected SpringArm3D camera, AnimationTree locomotion,
+## suit customization, and modular special ability hooks.
+
+signal mouse_capture_changed(captured: bool)
+signal health_changed(current: int, maximum: int)
+signal ability_cooldown_updated(remaining: float, total: float, ability_name: String)
+
+@export var hero_profile: HeroProfile
+
+@export_group("Movement")
+@export var walk_speed: float = 6.0
+@export var sprint_speed: float = 10.5
+@export var ground_acceleration: float = 14.0
+@export var air_acceleration: float = 5.0
+@export var turn_speed: float = 12.0
+@export var jump_velocity: float = 9.0
+@export var gravity: float = 20.0
+
+@export_group("Camera")
+@export var mouse_sensitivity: float = 0.0025
+@export var min_pitch_deg: float = -65.0
+@export var max_pitch_deg: float = 40.0
+@export var camera_distance: float = 4.4
+@export var sprint_fov_boost: float = 6.0
+@export var base_fov: float = 68.0
+
+@export_group("Mode")
+@export var preview_mode: bool = false
+
+@onready var visual_root: Node3D = $VisualRoot
+@onready var hero_model: Node3D = $VisualRoot/HeroModel
+@onready var anim_player: AnimationPlayer = $VisualRoot/HeroModel/AnimationPlayer
+@onready var hero_mesh: MeshInstance3D = $VisualRoot/HeroModel/Rig/Skeleton3D/HeroMesh
+@onready var animation_tree: AnimationTree = $VisualRoot/AnimationTree
+@onready var camera_pivot: Node3D = get_node_or_null("CameraPivot")
+@onready var spring_arm: SpringArm3D = get_node_or_null("CameraPivot/SpringArm3D")
+@onready var player_camera: Camera3D = get_node_or_null("CameraPivot/SpringArm3D/PlayerCamera")
+
+var max_health: int = 100
+var current_health: int = 100
+var damage_reduction: float = 0.0
+var is_cloaked: bool = false
+
+var _is_sprinting: bool = false
+var _spawn_position: Vector3 = Vector3.ZERO
+var _state_playback: AnimationNodeStateMachinePlayback
+var _locomotion_blend: float = 0.0
+var _was_on_floor: bool = true
+var _airborne_time: float = 0.0
+var _jump_start_timer: float = 0.0
+var _landing_timer: float = 0.0
+var _cast_timer: float = 0.0
+var _just_jumped: bool = false
+
+var _base_surface_materials: Array[Material] = []
+var _variant_index: int = 0
+var _preset_index: int = 0
+var _ability_node: Node = null
+
+
+func _ready() -> void:
+	_spawn_position = global_position
+	_apply_profile_stats()
+	_cache_base_materials()
+	_setup_animation_tree()
+
+	if preview_mode:
+		if player_camera:
+			player_camera.current = false
+		set_physics_process(true)
+		return
+
+	if spring_arm:
+		spring_arm.spring_length = camera_distance
+		spring_arm.add_excluded_object(get_rid())
+	if player_camera:
+		player_camera.fov = base_fov
+		player_camera.current = true
+	if DisplayServer.get_name() != "headless":
+		set_mouse_captured(true)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if preview_mode:
+		return
+	if event is InputEventMouseMotion and Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
+		rotate_camera_by(event.relative)
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		if Input.get_mouse_mode() != Input.MOUSE_MODE_CAPTURED:
+			set_mouse_captured(true)
+	elif event.is_action_pressed("ability_cast"):
+		activate_ability()
+
+
+func _physics_process(delta: float) -> void:
+	if preview_mode:
+		_update_preview_idle(delta)
+		return
+
+	apply_gravity(delta)
+	handle_jump()
+	handle_movement(delta)
+	move_and_slide()
+	if global_position.y < -15.0:
+		global_position = _spawn_position + Vector3(0.0, 1.0, 0.0)
+		velocity = Vector3.ZERO
+	_update_skeletal_animation(delta)
+	_update_camera_fov(delta)
+	_was_on_floor = is_on_floor()
+
+
+func _apply_profile_stats() -> void:
+	if not hero_profile:
+		return
+	walk_speed = hero_profile.walk_speed
+	sprint_speed = hero_profile.sprint_speed
+	jump_velocity = hero_profile.jump_velocity
+	max_health = hero_profile.max_health
+	current_health = max_health
+	health_changed.emit(current_health, max_health)
+
+
+func _cache_base_materials() -> void:
+	_base_surface_materials.clear()
+	if not hero_mesh or not hero_mesh.mesh:
+		return
+	for i in range(hero_mesh.mesh.get_surface_count()):
+		var mat := hero_mesh.get_surface_override_material(i)
+		if not mat:
+			mat = hero_mesh.mesh.surface_get_material(i)
+		_base_surface_materials.append(mat.duplicate() if mat else null)
+
+
+func apply_customization(variant_idx: int, preset_idx: int) -> void:
+	_variant_index = variant_idx
+	_preset_index = preset_idx
+	if not hero_mesh or _base_surface_materials.is_empty():
+		return
+
+	# Restore clean duplicated base materials first
+	for i in range(_base_surface_materials.size()):
+		if _base_surface_materials[i]:
+			hero_mesh.set_surface_override_material(i, _base_surface_materials[i].duplicate())
+
+	var variant: Dictionary = {}
+	if hero_profile and not hero_profile.suit_variants.is_empty():
+		var clamped_idx: int = clampi(variant_idx, 0, hero_profile.suit_variants.size() - 1)
+		variant = hero_profile.suit_variants[clamped_idx]
+
+	var suit_tint: Color = variant.get("suit_tint", Color.WHITE)
+	var armor_tint: Color = variant.get("armor_tint", Color.WHITE)
+	var accent_tint: Color = variant.get("accent_tint", hero_profile.accent_color if hero_profile else Color.CYAN)
+	var secondary_tint: Color = variant.get("secondary_tint", hero_profile.secondary_color if hero_profile else Color.MAGENTA)
+
+	# Surface 4: Boots, 5: Suit, 6: Armor, 7: Gloves, 8: Primary Accent, 9: Secondary Accent
+	for surf_idx in [4, 5, 6, 7]:
+		var mat := hero_mesh.get_surface_override_material(surf_idx) as StandardMaterial3D
+		if mat:
+			var tint := armor_tint if surf_idx == 6 else suit_tint
+			mat.albedo_color = mat.albedo_color * tint
+			if preset_idx == 1 and surf_idx == 6:
+				# Recon Suit preset: darker matte tactical finish
+				mat.metallic = maxf(0.15, mat.metallic * 0.45)
+				mat.roughness = minf(0.85, mat.roughness + 0.22)
+
+	var mat_pri := hero_mesh.get_surface_override_material(8) as StandardMaterial3D
+	if mat_pri:
+		mat_pri.albedo_color = accent_tint
+		mat_pri.emission = accent_tint
+		if preset_idx == 1:
+			mat_pri.emission_energy_multiplier *= 0.65
+
+	var mat_sec := hero_mesh.get_surface_override_material(9) as StandardMaterial3D
+	if mat_sec:
+		mat_sec.albedo_color = secondary_tint
+		mat_sec.emission = secondary_tint
+		if preset_idx == 1:
+			mat_sec.emission_energy_multiplier *= 0.65
+
+
+func set_stealth_cloak(active: bool, alpha: float = 0.24) -> void:
+	is_cloaked = active
+	if not hero_mesh:
+		return
+	for i in range(_base_surface_materials.size()):
+		var mat := hero_mesh.get_surface_override_material(i) as StandardMaterial3D
+		if not mat:
+			continue
+		if active:
+			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			mat.albedo_color.a = alpha
+		else:
+			if i == 2 or i == 3:
+				mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+			else:
+				mat.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED
+			mat.albedo_color.a = 1.0
+
+
+func set_damage_reduction(amount: float) -> void:
+	damage_reduction = clampf(amount, 0.0, 0.9)
+
+
+func take_damage(raw_amount: int) -> int:
+	var final_dmg: int = maxi(1, int(round(float(raw_amount) * (1.0 - damage_reduction))))
+	current_health = maxi(0, current_health - final_dmg)
+	health_changed.emit(current_health, max_health)
+	return final_dmg
+
+
+func register_ability(ability: Node) -> void:
+	_ability_node = ability
+
+
+func activate_ability() -> bool:
+	if preview_mode or not _ability_node:
+		return false
+	if _ability_node.has_method("try_activate"):
+		var activated: bool = _ability_node.call("try_activate")
+		if activated:
+			trigger_ability_animation()
+		return activated
+	return false
+
+
+func trigger_ability_animation() -> void:
+	if not _state_playback or not anim_player:
+		return
+	_cast_timer = 0.35
+	_state_playback.travel(&"AbilityCast")
+
+
+func set_mouse_captured(captured: bool) -> void:
+	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED if captured else Input.MOUSE_MODE_VISIBLE)
+	mouse_capture_changed.emit(captured)
+
+
+func rotate_camera_by(relative: Vector2) -> void:
+	if not camera_pivot:
+		return
+	camera_pivot.rotate_y(-relative.x * mouse_sensitivity)
+	var new_pitch: float = camera_pivot.rotation.x - relative.y * mouse_sensitivity
+	camera_pivot.rotation.x = clampf(
+		new_pitch,
+		deg_to_rad(min_pitch_deg),
+		deg_to_rad(max_pitch_deg)
+	)
+
+
+func apply_gravity(delta: float) -> void:
+	if not is_on_floor():
+		velocity.y -= gravity * delta
+	elif velocity.y < 0.0:
+		velocity.y = 0.0
+
+
+func handle_jump() -> void:
+	if Input.is_action_just_pressed("jump") and is_on_floor():
+		velocity.y = jump_velocity
+		_just_jumped = true
+
+
+func handle_movement(delta: float) -> void:
+	var input_vec := Input.get_vector("move_left", "move_right", "move_forward", "move_backward")
+	var move_dir := _get_camera_relative_direction(input_vec)
+	_is_sprinting = Input.is_action_pressed("sprint") and move_dir.length_squared() > 0.01
+
+	var target_speed := sprint_speed if _is_sprinting else walk_speed
+	var target_vel := Vector2(move_dir.x, move_dir.z) * target_speed
+	var current_vel := Vector2(velocity.x, velocity.z)
+	var accel := ground_acceleration if is_on_floor() else air_acceleration
+	var max_step := accel * walk_speed * 0.5 * delta
+	var next_vel := current_vel.move_toward(target_vel, max_step)
+
+	velocity.x = next_vel.x
+	velocity.z = next_vel.y
+
+	if move_dir.length_squared() > 0.001 and visual_root:
+		var target_yaw := atan2(-move_dir.x, -move_dir.z)
+		visual_root.rotation.y = lerp_angle(visual_root.rotation.y, target_yaw, clampf(turn_speed * delta, 0.0, 1.0))
+
+
+func get_current_anim_state() -> String:
+	if not _state_playback:
+		return ""
+	return String(_state_playback.get_current_node())
+
+
+func get_locomotion_blend() -> float:
+	return _locomotion_blend
+
+
+func get_facing_forward() -> Vector3:
+	if visual_root:
+		return (-visual_root.global_transform.basis.z).normalized()
+	return (-global_transform.basis.z).normalized()
+
+
+func _get_camera_relative_direction(input_vec: Vector2) -> Vector3:
+	if input_vec.length_squared() < 0.0001:
+		return Vector3.ZERO
+	var cam_basis := camera_pivot.global_transform.basis if camera_pivot else global_transform.basis
+	var forward := -cam_basis.z
+	forward.y = 0.0
+	forward = forward.normalized()
+	var right := cam_basis.x
+	right.y = 0.0
+	right = right.normalized()
+	var dir := (right * input_vec.x) + (forward * -input_vec.y)
+	return dir.normalized()
+
+
+func _setup_animation_tree() -> void:
+	if not animation_tree or not anim_player or not hero_model:
+		return
+
+	var state_machine := AnimationNodeStateMachine.new()
+
+	var loco_tree := AnimationNodeBlendTree.new()
+	var loco_blend := AnimationNodeBlendSpace1D.new()
+	loco_blend.min_space = 0.0
+	loco_blend.max_space = 1.0
+	loco_blend.blend_mode = AnimationNodeBlendSpace1D.BLEND_MODE_INTERPOLATED
+
+	var anim_idle := AnimationNodeAnimation.new()
+	anim_idle.animation = &"Idle"
+	var anim_walk := AnimationNodeAnimation.new()
+	anim_walk.animation = &"Walk"
+	var anim_jog := AnimationNodeAnimation.new()
+	anim_jog.animation = &"Jog_Fwd"
+	var anim_sprint := AnimationNodeAnimation.new()
+	anim_sprint.animation = &"Sprint"
+
+	loco_blend.add_blend_point(anim_idle, 0.0, -1, &"idle")
+	loco_blend.add_blend_point(anim_walk, 0.35, -1, &"walk")
+	loco_blend.add_blend_point(anim_jog, 0.65, -1, &"jog")
+	loco_blend.add_blend_point(anim_sprint, 1.0, -1, &"sprint")
+
+	var loco_speed := AnimationNodeTimeScale.new()
+	loco_tree.add_node(&"blend", loco_blend, Vector2(0, 0))
+	loco_tree.add_node(&"speed", loco_speed, Vector2(220, 0))
+	loco_tree.connect_node(&"speed", 0, &"blend")
+	loco_tree.connect_node(&"output", 0, &"speed")
+
+	state_machine.add_node(&"Locomotion", loco_tree, Vector2(160, 120))
+	state_machine.add_node(&"JumpStart", _make_scaled_anim_node(&"Jump_Start"), Vector2(400, 20))
+	state_machine.add_node(&"JumpLoop", _make_scaled_anim_node(&"Jump"), Vector2(620, 120))
+	state_machine.add_node(&"JumpLand", _make_scaled_anim_node(&"Jump_Land"), Vector2(400, 220))
+
+	var cast_anim: StringName = &"Spell_Simple_Shoot" if anim_player.has_animation(&"Spell_Simple_Shoot") else &"Idle"
+	state_machine.add_node(&"AbilityCast", _make_scaled_anim_node(cast_anim), Vector2(160, 260))
+
+	_add_xfade_transition(state_machine, &"Start", &"Locomotion", 0.0, true)
+	_add_xfade_transition(state_machine, &"Locomotion", &"JumpStart", 0.08)
+	_add_xfade_transition(state_machine, &"Locomotion", &"JumpLoop", 0.14)
+	_add_xfade_transition(state_machine, &"JumpStart", &"JumpLoop", 0.14)
+	_add_xfade_transition(state_machine, &"JumpStart", &"JumpLand", 0.08)
+	_add_xfade_transition(state_machine, &"JumpLoop", &"JumpLand", 0.08)
+	_add_xfade_transition(state_machine, &"JumpLand", &"Locomotion", 0.18)
+	_add_xfade_transition(state_machine, &"Locomotion", &"AbilityCast", 0.06)
+	_add_xfade_transition(state_machine, &"AbilityCast", &"Locomotion", 0.14)
+
+	animation_tree.root_node = animation_tree.get_path_to(hero_model)
+	animation_tree.anim_player = animation_tree.get_path_to(anim_player)
+	animation_tree.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_PHYSICS
+	animation_tree.tree_root = state_machine
+	animation_tree.active = true
+	animation_tree.set("parameters/Locomotion/blend/blend_position", 0.0)
+	animation_tree.set("parameters/Locomotion/speed/scale", 1.0)
+
+	_state_playback = animation_tree.get("parameters/playback") as AnimationNodeStateMachinePlayback
+	if _state_playback:
+		_state_playback.start(&"Locomotion")
+
+
+func _make_scaled_anim_node(anim_name: StringName) -> AnimationNodeBlendTree:
+	var tree := AnimationNodeBlendTree.new()
+	var anim := AnimationNodeAnimation.new()
+	anim.animation = anim_name
+	var scale := AnimationNodeTimeScale.new()
+	tree.add_node(&"anim", anim, Vector2(0, 0))
+	tree.add_node(&"scale", scale, Vector2(200, 0))
+	tree.connect_node(&"scale", 0, &"anim")
+	tree.connect_node(&"output", 0, &"scale")
+	return tree
+
+
+func _add_xfade_transition(
+	sm: AnimationNodeStateMachine,
+	from_state: StringName,
+	to_state: StringName,
+	xfade: float,
+	auto_adv: bool = false
+) -> void:
+	var tr := AnimationNodeStateMachineTransition.new()
+	tr.xfade_time = xfade
+	if auto_adv:
+		tr.advance_mode = AnimationNodeStateMachineTransition.ADVANCE_MODE_AUTO
+	sm.add_transition(from_state, to_state, tr)
+
+
+func _update_preview_idle(_delta: float) -> void:
+	if not animation_tree or not _state_playback:
+		return
+	animation_tree.set("parameters/Locomotion/blend/blend_position", 0.0)
+	animation_tree.set("parameters/Locomotion/speed/scale", 1.0)
+
+
+func _update_skeletal_animation(delta: float) -> void:
+	if not animation_tree or not _state_playback:
+		return
+
+	animation_tree.set("parameters/JumpStart/scale/scale", 1.75)
+	animation_tree.set("parameters/JumpLoop/scale/scale", 1.0)
+	animation_tree.set("parameters/JumpLand/scale/scale", 1.65)
+	animation_tree.set("parameters/AbilityCast/scale/scale", 1.45)
+
+	var horiz_speed := Vector2(velocity.x, velocity.z).length()
+	var current_state := _state_playback.get_current_node()
+	var on_floor := is_on_floor()
+
+	if _just_jumped:
+		_just_jumped = false
+		_jump_start_timer = 0.24
+		_landing_timer = 0.0
+		_cast_timer = 0.0
+		_airborne_time = 0.0
+		_state_playback.travel(&"JumpStart")
+	elif not on_floor:
+		_airborne_time += delta
+		if _jump_start_timer > 0.0:
+			_jump_start_timer -= delta
+			if _jump_start_timer <= 0.0 or velocity.y <= 0.0:
+				_jump_start_timer = 0.0
+				_state_playback.travel(&"JumpLoop")
+		elif _airborne_time > 0.08 and current_state != &"JumpLoop":
+			_state_playback.travel(&"JumpLoop")
+	else:
+		if not _was_on_floor and _airborne_time >= 0.12:
+			_landing_timer = 0.35
+			_cast_timer = 0.0
+			_state_playback.travel(&"JumpLand")
+		_airborne_time = 0.0
+		_jump_start_timer = 0.0
+
+		if _cast_timer > 0.0:
+			_cast_timer -= delta
+			if _cast_timer <= 0.0:
+				_state_playback.travel(&"Locomotion")
+		elif _landing_timer > 0.0:
+			_landing_timer -= delta
+			var wants_move := horiz_speed > 1.2
+			if _landing_timer <= 0.0 or (wants_move and _landing_timer <= 0.18):
+				_landing_timer = 0.0
+				_state_playback.travel(&"Locomotion")
+		elif current_state != &"Locomotion":
+			_state_playback.travel(&"Locomotion")
+
+	var target_blend := 0.0
+	if horiz_speed > 0.25:
+		if horiz_speed <= walk_speed:
+			target_blend = clampf(horiz_speed / walk_speed, 0.0, 1.0) * 0.65
+		else:
+			var sprint_t: float = clampf((horiz_speed - walk_speed) / maxf(sprint_speed - walk_speed, 0.01), 0.0, 1.0)
+			target_blend = 0.65 + sprint_t * 0.35
+
+	_locomotion_blend = lerpf(_locomotion_blend, target_blend, clampf(10.0 * delta, 0.0, 1.0))
+	animation_tree.set("parameters/Locomotion/blend/blend_position", _locomotion_blend)
+	var speed_mult := 1.0
+	if _locomotion_blend > 0.2:
+		speed_mult = lerpf(0.9, 1.12, _locomotion_blend)
+	animation_tree.set("parameters/Locomotion/speed/scale", speed_mult)
+
+
+func _update_camera_fov(delta: float) -> void:
+	if not player_camera:
+		return
+	var target_fov := base_fov + (sprint_fov_boost if _is_sprinting else 0.0)
+	player_camera.fov = lerpf(player_camera.fov, target_fov, 8.0 * delta)

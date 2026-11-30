@@ -1,0 +1,15 @@
+[gd_resource type="StandardMaterial3D" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/hero_nova/undersuit_normal.png" id="1_nrm"]
+[ext_resource type="Texture2D" path="res://assets/textures/hero_nova/armor_roughness.png" id="2_rgh"]
+
+[resource]
+resource_name = "Mat_Suit_FrostGuardian"
+albedo_color = Color(0.68, 0.78, 0.88, 1)
+metallic = 0.45
+roughness = 0.48
+roughness_texture = ExtResource("2_rgh")
+normal_enabled = true
+normal_scale = 0.75
+normal_texture = ExtResource("1_nrm")
+texture_filter = 5

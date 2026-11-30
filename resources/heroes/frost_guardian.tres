@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="HeroProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/characters/hero_profile.gd" id="1_profile"]
+
+[resource]
+script = ExtResource("1_profile")
+hero_id = "frost_guardian"
+display_name = "FROST GUARDIAN"
+role = "Defensive Sentinel"
+description = "Cryo-armored sentinel wielding glacial barrier tech that absorbs heavy impacts on the frontline."
+max_health = 130
+speed_stat = 72
+defence_stat = 98
+power_stat = 80
+walk_speed = 5.5
+sprint_speed = 9.6
+jump_velocity = 8.6
+ability_id = "frost_shield"
+ability_name = "Frost Shield"
+ability_description = "Projects a crystalline ice barrier around herself, reducing incoming damage for 4.5 seconds."
+ability_cooldown = 6.0
+scene_path = "res://scenes/characters/frost_guardian.tscn"
+accent_color = Color(0.35, 0.95, 1, 1)
+secondary_color = Color(0.85, 0.96, 1, 1)
+suit_variants = [{
+"armor_tint": Color(1, 1, 1, 1),
+"accent_tint": Color(0.35, 0.95, 1, 1),
+"name": "Glacier White",
+"secondary_tint": Color(0.85, 0.96, 1, 1),
+"suit_tint": Color(1, 1, 1, 1)
+}, {
+"armor_tint": Color(0.65, 0.85, 1.05, 1),
+"accent_tint": Color(0.2, 0.78, 1, 1),
+"name": "Arctic Sapphire",
+"secondary_tint": Color(0.75, 0.92, 1, 1),
+"suit_tint": Color(0.62, 0.78, 0.98, 1)
+}, {
+"armor_tint": Color(0.45, 0.52, 0.65, 1),
+"accent_tint": Color(0.45, 0.98, 1, 1),
+"name": "Frostbite Slate",
+"secondary_tint": Color(0.88, 0.95, 1, 1),
+"suit_tint": Color(0.4, 0.48, 0.62, 1)
+}]
+outfit_presets = PackedStringArray("Tactical Armor", "Recon Suit")

@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="HeroProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/characters/hero_profile.gd" id="1_profile"]
+
+[resource]
+script = ExtResource("1_profile")
+hero_id = "shadow_x"
+display_name = "SHADOW X"
+role = "Stealth Infiltrator"
+description = "Covert night-ops operative equipped with phase-bending stealth weaves and precision strike gear."
+max_health = 90
+speed_stat = 88
+defence_stat = 65
+power_stat = 95
+walk_speed = 6.7
+sprint_speed = 11.6
+jump_velocity = 9.3
+ability_id = "shadow_cloak"
+ability_name = "Shadow Cloak"
+ability_description = "Engages optical phase stealth, turning semi-transparent for 4 seconds before restoring visibility."
+ability_cooldown = 6.5
+scene_path = "res://scenes/characters/shadow_x.tscn"
+accent_color = Color(0.62, 0.22, 1, 1)
+secondary_color = Color(0.95, 0.25, 0.78, 1)
+suit_variants = [{
+"armor_tint": Color(1, 1, 1, 1),
+"accent_tint": Color(0.62, 0.22, 1, 1),
+"name": "Phantom Violet",
+"secondary_tint": Color(0.95, 0.25, 0.78, 1),
+"suit_tint": Color(1, 1, 1, 1)
+}, {
+"armor_tint": Color(0.7, 0.85, 1.05, 1),
+"accent_tint": Color(0, 0.92, 1, 1),
+"name": "Spectre Cyan",
+"secondary_tint": Color(0.55, 0.35, 1, 1),
+"suit_tint": Color(0.75, 0.85, 1, 1)
+}, {
+"armor_tint": Color(1.2, 0.65, 0.78, 1),
+"accent_tint": Color(1, 0.2, 0.45, 1),
+"name": "Eclipse Crimson",
+"secondary_tint": Color(0.75, 0.2, 0.95, 1),
+"suit_tint": Color(1.05, 0.7, 0.8, 1)
+}]
+outfit_presets = PackedStringArray("Tactical Armor", "Recon Suit")

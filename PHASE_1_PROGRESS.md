@@ -11,43 +11,46 @@
 - Initialized Godot 4.7.2 3D project and test arena (`scenes/world/test_arena.tscn`).
 - Implemented `CharacterBody3D` movement, sprint, jump, gravity, third-person `SpringArm3D` camera, and `AnimationTree` state machine.
 
-### Phase 1 — Step 2 Upgrade: Realistic Human HeroNova
+### Phase 1 — Step 2 Upgrade: Realistic Human HeroNova (`42cb269`)
+**Status:** Completed & Verified
+- Replaced robotic mannequin visual with an original realistic male human superhero (visible face, eyes, eyebrows, short hair, athletic build, black carbon-weave suit, contoured armor plates, cyan reactor core, magenta accents, tactical gloves & boots).
+
+### Phase 1 — Step 3: Four Original Human Superheroes
 **Status:** Completed & Verified
 
 #### Completed Features
-- Replaced the robotic mannequin visual with an original, realistic human male superhero (**HeroNova**):
-  - Visible human face, ears, nose, lips, realistic skin texture, detailed 3D eyes (`blue_eye.png`), sculpted eyebrows (`eyebrow002`), and short dark tactical hair (`short04`) with alpha-scissor rendering.
-  - Athletic male human proportions (`1.82 m`) built from MakeHuman CC0 base anatomy and morph targets.
-  - Fitted black carbon-weave tactical bodysuit with extruded anatomical armor plates (pectoral chest armor, contoured tactical collar, shoulder pauldrons, forearm gauntlets, thigh plates, shin greaves, utility belt), human-shaped tactical gloves, dark combat boots, glowing hexagonal cyan chest reactor, and subtle magenta accents.
-- Preserved `CharacterBody3D`, capsule collision, `SpringArm3D` mouse-look camera, WASD camera-relative movement, Shift sprint + FOV boost, Space jump, gravity, and `AnimationTree` (`Idle`, `Walk`, `Jog_Fwd`, `Sprint`, `Jump_Start`, `Jump`, `Jump_Land`).
-- Resolved animation bone translation channels so each character retains exact anatomical bone lengths while sharing the 53-bone `Skeleton3D` locomotion rig.
+- Built a reusable data-driven character architecture:
+  - `HeroProfile` (`scripts/characters/hero_profile.gd`) storing identity, balanced stats (`max_health`, `speed_stat`, `defence_stat`, `power_stat`), movement speeds, customization variants/presets, and ability config.
+  - `HeroDatabase` (`scripts/characters/hero_database.gd`) managing the hero roster and local loadout persistence.
+  - `HeroCharacter` (`scripts/characters/hero_character.gd`) shared controller preserving `CharacterBody3D` movement, sprint, jump, gravity, collision, `SpringArm3D` camera, `AnimationTree` locomotion (`Idle`, `Walk`, `Jog_Fwd`, `Sprint`, `JumpStart`, `JumpLoop`, `JumpLand`, `AbilityCast`), preview mode, and live customization material overrides.
+- Created four distinct original human superheroes (`scenes/characters/*.tscn`, `resources/heroes/*.tres`, `assets/models/heroes/*.glb`):
+  1. **HERO NOVA** (`hero_nova`): Balanced Vanguard — Male athletic build (`1.82 m`), `short04` hair, blue eyes, black tactical suit, hexagonal cyan energy reactor & magenta accents.
+  2. **VOLT STRIKER** (`volt_striker`): High-Speed Attacker — East-Asian lean sprinter male (`1.80 m`), `short03` swept hair, electric blue & dark metallic combat suit, glowing lightning V-chevron chest emblem.
+  3. **FROST GUARDIAN** (`frost_guardian`): Defensive Sentinel — Female athletic build (`1.74 m`), `ponytail01` silver hair, white/silver/cyan ice-armored suit, 4-point crystalline ice star chest emblem.
+  4. **SHADOW X** (`shadow_x`): Stealth Infiltrator — Dark-skinned agile male (`1.81 m`), `short02` hair, black/violet tactical stealth suit, glowing violet X-blade chest emblem with magenta core node.
 
 #### Modified & Added Files
-- `assets/models/heroes/hero_nova.glb` (and `.import`)
-- `assets/models/heroes/LICENSE_CC0_MakeHuman.md`
-- `assets/textures/heroes/{skins,eyes,eyebrows,hair,boots}/*` (optimized 512×512 / 1024×1024 CC0 PNG textures)
-- `assets/materials/heroes/hero_nova/{mat_skin,mat_eyes,mat_eyebrows,mat_hair,mat_boots}.tres`
-- `assets/materials/hero_nova/mat_glow_cyan.tres`
-- `characters/hero_nova.tscn`
+- `scripts/characters/{hero_profile,hero_database,hero_character}.gd`
+- `characters/hero_nova.gd` (compatibility wrapper extending `HeroCharacter`), `characters/hero_nova.tscn`
+- `resources/heroes/{hero_nova,volt_striker,frost_guardian,shadow_x}.tres`
+- `scenes/characters/{hero_nova,volt_striker,frost_guardian,shadow_x}.tscn`
+- `assets/models/heroes/{volt_striker,frost_guardian,shadow_x}.glb` (and `.import`)
+- `assets/materials/heroes/{volt_striker,frost_guardian,shadow_x}/*`
+- `assets/textures/heroes/hair/ponytail01_silver.png`
+- `project.godot` (added `ability_cast` input action bound to `Q`)
 
 #### Asset Sources & Licenses
-- **Human Base Mesh, Facial/Body Morph Targets, Skins, Eyes, Eyebrows, Hairstyles, Boots, Rig Weights:** MakeHuman Community / MPFB2 (`makehumancommunity/mpfb2`, `makehumancommunity/makehuman`, `dmaugis/makehuman-py3-assets`) — **CC0 1.0 Universal (Public Domain)** (recorded in `assets/models/heroes/LICENSE_CC0_MakeHuman.md`).
-- **Humanoid Animation Library (Locomotion, Jump, Land, Action Clips):** Quaternius Universal Animation Library (`AnimationLibrary_Godot_Standard.gltf`) — **CC0 1.0 Universal (Public Domain)** (recorded in `assets/models/hero_nova/LICENSE_CC0_Quaternius.txt`).
+- Same verified **CC0 1.0 Universal** sources: MakeHuman Community / MPFB2 human anatomy, morph targets, skins, eyes, eyebrows, hair, and boots (`assets/models/heroes/LICENSE_CC0_MakeHuman.md`) + Quaternius Universal Animation Library (`assets/models/hero_nova/LICENSE_CC0_Quaternius.txt`).
 
 #### Tests Performed
-- **Vulkan Forward+ Render Verification (Intel(R) UHD Graphics 620):**
-  - Visually inspected multi-angle renders (front, face close-up, side, behind, run, sprint, jump, landing impact). Confirmed visible human face, eyes, hair, smooth tactical collar, dark boots, glowing cyan chest reactor, subtle magenta accents, and grounded shadows.
-- **Automated Gameplay & Animation State Machine Verification:**
-  - `Idle` (`on_floor=true`, `state=Locomotion`, `blend=0.0`, `toe_y=-0.021`).
-  - `Walk/Run` (`speed=6.0`, `blend=0.648`).
-  - `Sprint` (`speed=10.5`, `blend=0.997`, `fov=73.92`).
-  - `Jump` (`JumpStart` `vel_y=8.67` → `JumpLoop` `hero_y=1.98`).
-  - `Landing` (`JumpLand` on touchdown → `Locomotion`).
+- **Vulkan Forward+ Render & Gameplay Verification (Intel(R) UHD Graphics 620):**
+  - Loaded all 4 `HeroProfile` resources via `HeroDatabase.get_all_heroes()`.
+  - Spawned each hero in `test_arena.tscn`, verified walk speed (`6.0`, `7.3`, `5.5`, `6.7`), `AnimationTree` locomotion blend, jump launch (`JumpStart`), and inspected rendered front portraits of all 4 characters (`step3_hero_nova.png`, `step3_volt_striker.png`, `step3_frost_guardian.png`, `step3_shadow_x.png`).
 
 #### Known Limitations
-- Current `HeroNova` scene still lives at `characters/hero_nova.tscn` (Step 3 will refactor into a shared `HeroCharacter` architecture under `scenes/characters/` and `scripts/characters/` while keeping `characters/hero_nova.tscn` valid).
+- Suit color variant and outfit preset methods are implemented on `HeroCharacter` and ready to be driven by the Step 4 Character Selection UI.
 
 ---
 
 ## Next Pending Task
-- **Phase 1 — Step 3:** Create the four original human superheroes (**HeroNova**, **Volt Striker**, **Frost Guardian**, **Shadow X**) using distinct faces, builds (male & female), hairstyles, outfits, color schemes, chest designs, and reusable `HeroCharacter` + `HeroProfile` architecture.
+- **Phase 1 — Step 4:** Build the futuristic 1280×720 Character Selection & Customization screen with live 3D turntable preview, stats display, suit color & outfit preset customization, local save, and arena hero spawning.

@@ -1,0 +1,13 @@
+[gd_resource type="StandardMaterial3D" load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/heroes/boots/shoes04_normal.png" id="1_nrm"]
+
+[resource]
+resource_name = "Mat_Boots_FrostGuardian"
+albedo_color = Color(0.82, 0.88, 0.95, 1)
+metallic = 0.65
+roughness = 0.35
+normal_enabled = true
+normal_scale = 0.85
+normal_texture = ExtResource("1_nrm")
+texture_filter = 5

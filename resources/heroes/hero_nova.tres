@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="HeroProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/characters/hero_profile.gd" id="1_profile"]
+
+[resource]
+script = ExtResource("1_profile")
+hero_id = "hero_nova"
+display_name = "HERO NOVA"
+role = "Balanced Vanguard"
+description = "Precision-armored guardian powered by a chest-mounted Nova Reactor. Balanced agility, defense, and high-impact plasma blasts."
+max_health = 100
+speed_stat = 80
+defence_stat = 75
+power_stat = 85
+walk_speed = 6.0
+sprint_speed = 10.5
+jump_velocity = 9.0
+ability_id = "energy_blast"
+ability_name = "Energy Blast"
+ability_description = "Fires a concentrated cyan plasma projectile that detonates on impact and damages targets."
+ability_cooldown = 2.5
+scene_path = "res://scenes/characters/hero_nova.tscn"
+accent_color = Color(0, 0.92, 1, 1)
+secondary_color = Color(1, 0.2, 0.62, 1)
+suit_variants = [{
+"armor_tint": Color(1, 1, 1, 1),
+"accent_tint": Color(0, 0.92, 1, 1),
+"name": "Obsidian Cyan",
+"secondary_tint": Color(1, 0.2, 0.62, 1),
+"suit_tint": Color(1, 1, 1, 1)
+}, {
+"armor_tint": Color(1.35, 1.45, 1.75, 1),
+"accent_tint": Color(0.25, 0.72, 1, 1),
+"name": "Titanium Cobalt",
+"secondary_tint": Color(0, 0.95, 1, 1),
+"suit_tint": Color(1.15, 1.25, 1.5, 1)
+}, {
+"armor_tint": Color(1.35, 0.85, 1.15, 1),
+"accent_tint": Color(1, 0.24, 0.68, 1),
+"name": "Crimson Pulse",
+"secondary_tint": Color(0, 0.92, 1, 1),
+"suit_tint": Color(1.2, 0.85, 1.0, 1)
+}]
+outfit_presets = PackedStringArray("Tactical Armor", "Recon Suit")

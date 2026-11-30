@@ -1,0 +1,66 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://scripts/characters/hero_character.gd" id="1_hero_script"]
+[ext_resource type="Resource" path="res://resources/heroes/shadow_x.tres" id="2_profile"]
+[ext_resource type="PackedScene" path="res://assets/models/heroes/shadow_x.glb" id="3_hero_glb"]
+[ext_resource type="Material" path="res://assets/materials/heroes/shadow_x/mat_skin.tres" id="4_mat_skin"]
+[ext_resource type="Material" path="res://assets/materials/heroes/shadow_x/mat_eyes.tres" id="5_mat_eyes"]
+[ext_resource type="Material" path="res://assets/materials/heroes/shadow_x/mat_eyebrows.tres" id="6_mat_eyebrows"]
+[ext_resource type="Material" path="res://assets/materials/heroes/shadow_x/mat_hair.tres" id="7_mat_hair"]
+[ext_resource type="Material" path="res://assets/materials/heroes/hero_nova/mat_boots.tres" id="8_mat_boots"]
+[ext_resource type="Material" path="res://assets/materials/hero_nova/mat_undersuit.tres" id="9_mat_undersuit"]
+[ext_resource type="Material" path="res://assets/materials/heroes/shadow_x/mat_armor.tres" id="10_mat_armor"]
+[ext_resource type="Material" path="res://assets/materials/hero_nova/mat_gear.tres" id="11_mat_gloves"]
+[ext_resource type="Material" path="res://assets/materials/heroes/shadow_x/mat_glow_violet.tres" id="12_mat_violet"]
+[ext_resource type="Material" path="res://assets/materials/hero_nova/mat_glow_magenta.tres" id="13_mat_magenta"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.35
+height = 1.81
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_cam"]
+radius = 0.28
+
+[node name="ShadowX" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 1
+script = ExtResource("1_hero_script")
+hero_profile = ExtResource("2_profile")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.905, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="VisualRoot" type="Node3D" parent="."]
+
+[node name="HeroModel" parent="VisualRoot" instance=ExtResource("3_hero_glb")]
+transform = Transform3D(-1, 0, -8.74228e-08, 0, 1, 0, 8.74228e-08, 0, -1, 0, 0, 0)
+
+[node name="HeroMesh" parent="VisualRoot/HeroModel/Rig/Skeleton3D" index="0"]
+surface_material_override/0 = ExtResource("4_mat_skin")
+surface_material_override/1 = ExtResource("5_mat_eyes")
+surface_material_override/2 = ExtResource("6_mat_eyebrows")
+surface_material_override/3 = ExtResource("7_mat_hair")
+surface_material_override/4 = ExtResource("8_mat_boots")
+surface_material_override/5 = ExtResource("9_mat_undersuit")
+surface_material_override/6 = ExtResource("10_mat_armor")
+surface_material_override/7 = ExtResource("11_mat_gloves")
+surface_material_override/8 = ExtResource("12_mat_violet")
+surface_material_override/9 = ExtResource("13_mat_magenta")
+
+[node name="AnimationTree" type="AnimationTree" parent="VisualRoot"]
+
+[node name="CameraPivot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.949243, 0.314545, 0, -0.314545, 0.949243, 0, 1.47, 0)
+
+[node name="SpringArm3D" type="SpringArm3D" parent="CameraPivot"]
+shape = SubResource("SphereShape3D_cam")
+spring_length = 4.4
+margin = 0.25
+
+[node name="PlayerCamera" type="Camera3D" parent="CameraPivot/SpringArm3D"]
+current = true
+fov = 68.0
+near = 0.1
+
+[editable path="VisualRoot/HeroModel"]

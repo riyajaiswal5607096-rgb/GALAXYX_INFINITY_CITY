@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="HeroProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/characters/hero_profile.gd" id="1_profile"]
+
+[resource]
+script = ExtResource("1_profile")
+hero_id = "volt_striker"
+display_name = "VOLT STRIKER"
+role = "High-Speed Attacker"
+description = "Lightning-infused speedster built for rapid blitz maneuvers and close-range electric shockwaves."
+max_health = 85
+speed_stat = 98
+defence_stat = 60
+power_stat = 90
+walk_speed = 7.3
+sprint_speed = 12.6
+jump_velocity = 9.6
+ability_id = "thunder_strike"
+ability_name = "Thunder Strike"
+ability_description = "Releases a surging electric discharge that strikes nearby targets with branching lightning."
+ability_cooldown = 3.5
+scene_path = "res://scenes/characters/volt_striker.tscn"
+accent_color = Color(0.18, 0.72, 1, 1)
+secondary_color = Color(0.5, 0.96, 1, 1)
+suit_variants = [{
+"armor_tint": Color(1, 1, 1, 1),
+"accent_tint": Color(0.18, 0.72, 1, 1),
+"name": "Storm Blue",
+"secondary_tint": Color(0.5, 0.96, 1, 1),
+"suit_tint": Color(1, 1, 1, 1)
+}, {
+"armor_tint": Color(1.4, 1.35, 0.65, 1),
+"accent_tint": Color(1, 0.86, 0.2, 1),
+"name": "Overcharge Gold",
+"secondary_tint": Color(0.2, 0.85, 1, 1),
+"suit_tint": Color(0.9, 0.95, 1.1, 1)
+}, {
+"armor_tint": Color(0.65, 0.72, 0.9, 1),
+"accent_tint": Color(0.3, 0.95, 1, 1),
+"name": "Midnight Surge",
+"secondary_tint": Color(0.5, 0.6, 1, 1),
+"suit_tint": Color(0.6, 0.7, 0.9, 1)
+}]
+outfit_presets = PackedStringArray("Tactical Armor", "Recon Suit")
