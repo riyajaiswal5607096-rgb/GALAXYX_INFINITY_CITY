@@ -50,7 +50,29 @@
 #### Known Limitations
 - Suit color variant and outfit preset methods are implemented on `HeroCharacter` and ready to be driven by the Step 4 Character Selection UI.
 
+### Phase 1 — Step 4: Character Selection & Customization
+**Status:** Completed & Verified
+
+#### Completed Features
+- Created futuristic 1280×720 responsive Character Selection & Customization UI (`scenes/ui/character_select.tscn`, `scripts/ui/character_select.gd`):
+  - Displays all 4 superheroes (`HERO NOVA`, `VOLT STRIKER`, `FROST GUARDIAN`, `SHADOW X`) with role, description, special ability card, and stat bars (`Health`, `Speed`, `Defence`, `Power`).
+  - Live interactive 3D podium preview (`SubViewport`) with drag-to-rotate + `< Rotate` / `Reset View` / `Rotate >` controls.
+  - Working suit color variant selector (3 variants per hero) and outfit preset toggle (`Tactical Armor` / `Recon Suit`) updating the 3D character preview immediately.
+  - Local loadout persistence (`user://hero_loadout.cfg` via `HeroDatabase.save_loadout` / `load_loadout`).
+  - `CONFIRM & ENTER ARENA` spawns the selected and customized hero in `scenes/world/test_arena.tscn`; `Tab` returns to Character Selection.
+- Set `run/main_scene` to `res://scenes/ui/character_select.tscn` in `project.godot`.
+
+#### Modified & Added Files
+- `scenes/ui/character_select.tscn`
+- `scripts/ui/character_select.gd`
+- `scripts/world/test_arena.gd`
+- `project.godot`
+
+#### Tests Performed
+- Verified all 4 hero selection buttons, 3 suit variants + 2 outfit presets on Frost Guardian, turntable rotation, `HeroDatabase.load_loadout()` persistence, and live deployment of customized `frost_guardian` into `TestArena` (`STEP 4 CHARACTER SELECT & CUSTOMIZATION PASSED!`).
+- Visually inspected rendered screenshots (`step4_select_nova.png`, `step4_select_frost_variant.png`, `step4_deployed_arena.png`) on Vulkan Forward+ (Intel UHD Graphics 620).
+
 ---
 
 ## Next Pending Task
-- **Phase 1 — Step 4:** Build the futuristic 1280×720 Character Selection & Customization screen with live 3D turntable preview, stats display, suit color & outfit preset customization, local save, and arena hero spawning.
+- **Phase 1 — Step 5:** Implement the reusable special ability system (`Energy Blast`, `Thunder Strike`, `Frost Shield`, `Shadow Cloak`), `Q` activation, HUD cooldown display, audio feedback, and interactive test targets in `test_arena.tscn`.

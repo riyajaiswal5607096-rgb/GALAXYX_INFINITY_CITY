@@ -1,19 +1,49 @@
 extends Node3D
 ## Controller for the GALAXYX: INFINITY CITY 3D test arena.
-## Animates the central energy beacon and manages mouse-lock / quit controls.
+## Spawns the selected customized hero from HeroDatabase, animates the
+## central energy beacon, manages mouse capture, and returns to Hero Select on Tab.
+
+const CHARACTER_SELECT_PATH := "res://scenes/ui/character_select.tscn"
 
 @export var beacon_spin_speed: float = 1.2
 
 @onready var energy_core: Node3D = $ArenaGeometry/CentralPlatform/EnergyCore
-@onready var hero: CharacterBody3D = get_node_or_null("HeroNova")
+@onready var hero: HeroCharacter = get_node_or_null("HeroNova") as HeroCharacter
 @onready var subtitle_label: Label = get_node_or_null("HUD/MarginContainer/VBoxContainer/SubtitleLabel")
 
 
 func _ready() -> void:
-	print("GALAXYX: INFINITY CITY - Step 2 Hero Test Arena ready!")
+	_spawn_selected_hero()
+	print("GALAXYX: INFINITY CITY - Test Arena ready! Active Hero: ", hero.hero_profile.display_name if hero and hero.hero_profile else "HeroNova")
 	if hero and hero.has_signal("mouse_capture_changed"):
 		hero.mouse_capture_changed.connect(_on_mouse_capture_changed)
 		_on_mouse_capture_changed(Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED)
+
+
+func _spawn_selected_hero() -> void:
+	var loadout := HeroDatabase.load_loadout()
+	var profile := HeroDatabase.get_hero(String(loadout.get("hero_id", "hero_nova")))
+	if not profile:
+		return
+
+	var spawn_xform := Transform3D(Basis.IDENTITY, Vector3(0.0, 0.1, 8.0))
+	if hero:
+		spawn_xform = hero.global_transform
+		remove_child(hero)
+		hero.queue_free()
+		hero = null
+
+	var packed := load(profile.scene_path) as PackedScene
+	if not packed:
+		return
+	var spawned := packed.instantiate() as HeroCharacter
+	if not spawned:
+		return
+	spawned.name = "HeroNova"
+	spawned.global_transform = spawn_xform
+	add_child(spawned)
+	spawned.apply_customization(int(loadout.get("variant_idx", 0)), int(loadout.get("preset_idx", 0)))
+	hero = spawned
 
 
 func _process(delta: float) -> void:
@@ -28,12 +58,15 @@ func _unhandled_input(event: InputEvent) -> void:
 			hero.set_mouse_captured(false)
 		else:
 			get_tree().quit()
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_TAB:
+		Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+		get_tree().change_scene_to_file(CHARACTER_SELECT_PATH)
 
 
 func _on_mouse_capture_changed(captured: bool) -> void:
 	if not subtitle_label:
 		return
 	if captured:
-		subtitle_label.text = "WASD: Move | Shift: Sprint | Space: Jump | Mouse: Camera | Esc: Free Mouse"
+		subtitle_label.text = "WASD: Move | Shift: Sprint | Space: Jump | Q: Power | Tab: Hero Select | Esc: Free Mouse"
 	else:
-		subtitle_label.text = "Mouse Free - Click game window to lock camera | Press Esc again to Quit"
+		subtitle_label.text = "Mouse Free - Click to lock camera | Tab: Hero Select | Esc again: Quit"
