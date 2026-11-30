@@ -74,6 +74,8 @@ func _ready() -> void:
 		set_physics_process(true)
 		return
 
+	AbilityFactory.attach_ability(self)
+
 	if spring_arm:
 		spring_arm.spring_length = camera_distance
 		spring_arm.add_excluded_object(get_rid())

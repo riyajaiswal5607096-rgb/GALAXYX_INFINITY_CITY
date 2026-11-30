@@ -1,7 +1,8 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/test_arena.gd" id="1_arena_script"]
 [ext_resource type="PackedScene" path="res://characters/hero_nova.tscn" id="2_hero_nova"]
+[ext_resource type="PackedScene" path="res://scenes/world/test_target.tscn" id="3_test_target"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
 sky_top_color = Color(0.03, 0.05, 0.14, 1)
@@ -47,6 +48,39 @@ albedo_color = Color(1.0, 0.2, 0.6, 1)
 emission_enabled = true
 emission = Color(1.0, 0.2, 0.6, 1)
 emission_energy_multiplier = 2.2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hud_panel"]
+bg_color = Color(0.035, 0.055, 0.11, 0.85)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0, 0.85, 1, 0.45)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_bg"]
+bg_color = Color(0.08, 0.11, 0.18, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp_fill"]
+bg_color = Color(0.1, 0.9, 0.65, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cd_fill"]
+bg_color = Color(0, 0.88, 1, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
 
 [node name="TestArena" type="Node3D"]
 script = ExtResource("1_arena_script")
@@ -179,10 +213,43 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.6, 0)
 size = Vector3(4.2, 0.35, 4.2)
 material = SubResource("StandardMaterial3D_neon_cyan")
 
+[node name="TestTargets" type="Node3D" parent="."]
+
+[node name="TargetAlpha" parent="TestTargets" instance=ExtResource("3_test_target")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4.8)
+target_label = "DRONE ALPHA"
+
+[node name="TargetBeta" parent="TestTargets" instance=ExtResource("3_test_target")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, 4.5)
+target_label = "DRONE BETA"
+
+[node name="TargetGamma" parent="TestTargets" instance=ExtResource("3_test_target")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, 4.5)
+target_label = "DRONE GAMMA"
+
+[node name="HazardTestPad" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, 8)
+
+[node name="PadRing" type="CSGCylinder3D" parent="HazardTestPad"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+radius = 2.0
+height = 0.06
+sides = 24
+material = SubResource("StandardMaterial3D_neon_magenta")
+
+[node name="PadLabel" type="Label3D" parent="HazardTestPad"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+billboard = 1
+modulate = Color(1, 0.35, 0.68, 1)
+text = "HAZARD PULSE ZONE
+(Test Frost Shield / Shadow Cloak)"
+font_size = 32
+outline_size = 8
+
 [node name="HUD" type="CanvasLayer" parent="."]
 
 [node name="MarginContainer" type="MarginContainer" parent="HUD"]
-offset_right = 460.0
+offset_right = 680.0
 offset_bottom = 90.0
 theme_override_constants/margin_left = 20
 theme_override_constants/margin_top = 16
@@ -200,4 +267,89 @@ text = "GALAXYX: INFINITY CITY"
 layout_mode = 2
 theme_override_colors/font_color = Color(0.85, 0.92, 1, 0.85)
 theme_override_font_sizes/font_size = 14
-text = "WASD: Move | Shift: Sprint | Space: Jump | Mouse: Look | Esc: Release Mouse / Quit"
+text = "WASD: Move | Shift: Sprint | Space: Jump | Q: Power | Tab: Hero Select | Esc: Free Mouse"
+
+[node name="HeroHudAnchor" type="MarginContainer" parent="HUD"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -156.0
+offset_right = 370.0
+grow_vertical = 0
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_bottom = 18
+
+[node name="HeroHudPanel" type="PanelContainer" parent="HUD/HeroHudAnchor"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_hud_panel")
+
+[node name="HudMargin" type="MarginContainer" parent="HUD/HeroHudAnchor/HeroHudPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 10
+
+[node name="HudVBox" type="VBoxContainer" parent="HUD/HeroHudAnchor/HeroHudPanel/HudMargin"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="HeroRow" type="HBoxContainer" parent="HUD/HeroHudAnchor/HeroHudPanel/HudMargin/HudVBox"]
+layout_mode = 2
+
+[node name="HudHeroName" type="Label" parent="HUD/HeroHudAnchor/HeroHudPanel/HudMargin/HudVBox/HeroRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0, 0.92, 1, 1)
+theme_override_font_sizes/font_size = 16
+text = "HERO NOVA"
+
+[node name="HudHealthLabel" type="Label" parent="HUD/HeroHudAnchor/HeroHudPanel/HudMargin/HudVBox/HeroRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "100 / 100 HP"
+
+[node name="HudHealthBar" type="ProgressBar" parent="HUD/HeroHudAnchor/HeroHudPanel/HudMargin/HudVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_bar_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_hp_fill")
+value = 100.0
+show_percentage = false
+
+[node name="AbilityRow" type="HBoxContainer" parent="HUD/HeroHudAnchor/HeroHudPanel/HudMargin/HudVBox"]
+layout_mode = 2
+
+[node name="HudAbilityName" type="Label" parent="HUD/HeroHudAnchor/HeroHudPanel/HudMargin/HudVBox/AbilityRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 14
+text = "[Q] Energy Blast"
+
+[node name="HudCooldownLabel" type="Label" parent="HUD/HeroHudAnchor/HeroHudPanel/HudMargin/HudVBox/AbilityRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.95, 1, 1)
+theme_override_font_sizes/font_size = 13
+text = "READY"
+
+[node name="HudCooldownBar" type="ProgressBar" parent="HUD/HeroHudAnchor/HeroHudPanel/HudMargin/HudVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_bar_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_cd_fill")
+value = 100.0
+show_percentage = false
+
+[node name="HudStatusBadge" type="Label" parent="HUD/HeroHudAnchor/HeroHudPanel/HudMargin/HudVBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.35, 0.72, 1)
+theme_override_font_sizes/font_size = 12
+text = "ACTIVE"
