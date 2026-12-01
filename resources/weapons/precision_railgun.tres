@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="WeaponProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_profile.gd" id="1_wp"]
+
+[resource]
+script = ExtResource("1_wp")
+weapon_id = "precision_railgun"
+display_name = "Precision Railgun"
+weapon_type = "Long-Range Rail Cannon"
+slot_index = 4
+damage = 88
+fire_rate = 0.75
+automatic = false
+mag_size = 5
+reload_time = 2.0
+max_range = 140.0
+spread_deg = 0.0
+recoil_kick = 0.24
+aim_fov = 38.0
+is_projectile = false
+beam_color = Color(1, 0.85, 0.28, 1)
+body_color = Color(0.18, 0.2, 0.24, 1)
+barrel_length = 0.82
+sfx_path = "res://assets/audio/weapons/precision_railgun.tres"

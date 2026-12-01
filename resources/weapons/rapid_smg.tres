@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="WeaponProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_profile.gd" id="1_wp"]
+
+[resource]
+script = ExtResource("1_wp")
+weapon_id = "rapid_smg"
+display_name = "Rapid Energy SMG"
+weapon_type = "High-Rate CQC SMG"
+slot_index = 3
+damage = 11
+fire_rate = 12.0
+automatic = true
+mag_size = 40
+reload_time = 1.2
+max_range = 48.0
+spread_deg = 2.1
+recoil_kick = 0.045
+aim_fov = 56.0
+is_projectile = false
+beam_color = Color(0.18, 1, 0.68, 1)
+body_color = Color(0.1, 0.22, 0.22, 1)
+barrel_length = 0.44
+sfx_path = "res://assets/audio/weapons/rapid_smg.tres"

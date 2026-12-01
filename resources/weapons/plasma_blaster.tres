@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="WeaponProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_profile.gd" id="1_wp"]
+
+[resource]
+script = ExtResource("1_wp")
+weapon_id = "plasma_blaster"
+display_name = "Plasma Blaster"
+weapon_type = "Heavy Plasma Launcher"
+slot_index = 2
+damage = 46
+fire_rate = 1.4
+automatic = false
+mag_size = 8
+reload_time = 1.7
+max_range = 75.0
+spread_deg = 0.3
+recoil_kick = 0.16
+aim_fov = 54.0
+is_projectile = true
+projectile_speed = 32.0
+splash_radius = 2.6
+beam_color = Color(1, 0.22, 0.68, 1)
+body_color = Color(0.2, 0.14, 0.28, 1)
+barrel_length = 0.52
+sfx_path = "res://assets/audio/weapons/plasma_blaster.tres"

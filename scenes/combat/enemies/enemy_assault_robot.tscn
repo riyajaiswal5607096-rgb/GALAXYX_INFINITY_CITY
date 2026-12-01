@@ -1,0 +1,102 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/enemy_base.gd" id="1_enemy_script"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_robot"]
+radius = 0.42
+height = 1.9
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_armor"]
+albedo_color = Color(0.2, 0.22, 0.28, 1)
+metallic = 0.72
+roughness = 0.38
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_glow"]
+albedo_color = Color(1, 0.28, 0.18, 1)
+emission_enabled = true
+emission = Color(1, 0.25, 0.16, 1)
+emission_energy_multiplier = 2.4
+
+[sub_resource type="BoxMesh" id="BoxMesh_torso"]
+material = SubResource("StandardMaterial3D_armor")
+size = Vector3(0.76, 0.78, 0.42)
+
+[sub_resource type="BoxMesh" id="BoxMesh_head"]
+material = SubResource("StandardMaterial3D_armor")
+size = Vector3(0.36, 0.32, 0.34)
+
+[sub_resource type="BoxMesh" id="BoxMesh_visor"]
+material = SubResource("StandardMaterial3D_glow")
+size = Vector3(0.28, 0.09, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_leg"]
+material = SubResource("StandardMaterial3D_armor")
+size = Vector3(0.22, 0.8, 0.24)
+
+[sub_resource type="BoxMesh" id="BoxMesh_arm"]
+material = SubResource("StandardMaterial3D_armor")
+size = Vector3(0.18, 0.68, 0.22)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cannon"]
+material = SubResource("StandardMaterial3D_glow")
+size = Vector3(0.12, 0.12, 0.5)
+
+[node name="AssaultRobot" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1_enemy_script")
+enemy_id = "assault_robot"
+display_name = "Assault Robot"
+max_hp = 115
+move_speed = 3.9
+detection_range = 24.0
+attack_range = 16.0
+attack_damage = 14
+attack_cooldown = 1.35
+patrol_radius = 7.0
+projectile_color = Color(1, 0.32, 0.18, 1)
+bar_height = 2.35
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+shape = SubResource("CapsuleShape3D_robot")
+
+[node name="Torso" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.24, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_torso")
+
+[node name="Head" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_head")
+
+[node name="Visor" type="MeshInstance3D" parent="Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -0.17)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_visor")
+
+[node name="LegL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.42, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_leg")
+
+[node name="LegR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.42, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_leg")
+
+[node name="ArmL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 1.22, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_arm")
+
+[node name="ArmR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1.22, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_arm")
+
+[node name="ArmCannon" type="MeshInstance3D" parent="ArmR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, -0.28)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_cannon")

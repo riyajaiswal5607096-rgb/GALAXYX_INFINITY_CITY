@@ -8,6 +8,8 @@ extends CharacterBody3D
 signal mouse_capture_changed(captured: bool)
 signal health_changed(current: int, maximum: int)
 signal ability_cooldown_updated(remaining: float, total: float, ability_name: String)
+signal died()
+signal respawned()
 
 @export var hero_profile: HeroProfile
 
@@ -44,6 +46,9 @@ var max_health: int = 100
 var current_health: int = 100
 var damage_reduction: float = 0.0
 var is_cloaked: bool = false
+var is_dead: bool = false
+var is_aiming: bool = false
+var weapon_manager: WeaponManager = null
 
 var _is_sprinting: bool = false
 var _spawn_position: Vector3 = Vector3.ZERO
@@ -75,6 +80,10 @@ func _ready() -> void:
 		return
 
 	AbilityFactory.attach_ability(self)
+	weapon_manager = WeaponManager.new()
+	weapon_manager.name = "WeaponManager"
+	weapon_manager.hero = self
+	add_child(weapon_manager)
 
 	if spring_arm:
 		spring_arm.spring_length = camera_distance
@@ -87,26 +96,35 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if preview_mode:
+	if preview_mode or is_dead:
 		return
 	if event is InputEventMouseMotion and Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
 		rotate_camera_by(event.relative)
-	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		if Input.get_mouse_mode() != Input.MOUSE_MODE_CAPTURED:
-			set_mouse_captured(true)
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and Input.get_mouse_mode() != Input.MOUSE_MODE_CAPTURED:
+		set_mouse_captured(true)
 	elif event.is_action_pressed("ability_cast"):
 		activate_ability()
+	elif weapon_manager:
+		weapon_manager.handle_input(event)
 
 
 func _physics_process(delta: float) -> void:
 	if preview_mode:
 		_update_preview_idle(delta)
 		return
+	if is_dead:
+		velocity.x = lerpf(velocity.x, 0.0, clampf(8.0 * delta, 0.0, 1.0))
+		velocity.z = lerpf(velocity.z, 0.0, clampf(8.0 * delta, 0.0, 1.0))
+		apply_gravity(delta)
+		move_and_slide()
+		return
 
 	apply_gravity(delta)
 	handle_jump()
 	handle_movement(delta)
 	move_and_slide()
+	if is_aiming:
+		face_camera_aim(delta * 14.0)
 	if global_position.y < -15.0:
 		global_position = _spawn_position + Vector3(0.0, 1.0, 0.0)
 		velocity = Vector3.ZERO
@@ -208,10 +226,55 @@ func set_damage_reduction(amount: float) -> void:
 
 
 func take_damage(raw_amount: int) -> int:
+	if is_dead:
+		return 0
 	var final_dmg: int = maxi(1, int(round(float(raw_amount) * (1.0 - damage_reduction))))
 	current_health = maxi(0, current_health - final_dmg)
 	health_changed.emit(current_health, max_health)
+	if current_health == 0 and not is_dead:
+		_trigger_death()
 	return final_dmg
+
+
+func _trigger_death() -> void:
+	is_dead = true
+	is_aiming = false
+	velocity = Vector3.ZERO
+	if visual_root:
+		visual_root.rotation.x = -PI * 0.42
+		visual_root.position.y = 0.22
+	set_mouse_captured(false)
+	died.emit()
+
+
+func respawn_at(pos: Vector3) -> void:
+	is_dead = false
+	is_aiming = false
+	damage_reduction = 0.0
+	if is_cloaked:
+		set_stealth_cloak(false)
+	current_health = max_health
+	velocity = Vector3.ZERO
+	global_position = pos
+	if visual_root:
+		visual_root.rotation.x = 0.0
+		visual_root.position.y = 0.0
+	if weapon_manager:
+		weapon_manager.reset_all_ammo()
+	health_changed.emit(current_health, max_health)
+	if _state_playback:
+		_state_playback.travel(&"Locomotion")
+	respawned.emit()
+
+
+func face_camera_aim(weight: float = 1.0) -> void:
+	if not visual_root or not camera_pivot:
+		return
+	var target_yaw := camera_pivot.rotation.y
+	if weight >= 0.99:
+		visual_root.rotation.y = target_yaw
+	else:
+		visual_root.rotation.y = lerp_angle(visual_root.rotation.y, target_yaw, clampf(weight, 0.0, 1.0))
 
 
 func register_ability(ability: Node) -> void:
@@ -219,7 +282,7 @@ func register_ability(ability: Node) -> void:
 
 
 func activate_ability() -> bool:
-	if preview_mode or not _ability_node:
+	if preview_mode or is_dead or not _ability_node:
 		return false
 	if _ability_node.has_method("try_activate"):
 		var activated: bool = _ability_node.call("try_activate")
@@ -481,5 +544,9 @@ func _update_skeletal_animation(delta: float) -> void:
 func _update_camera_fov(delta: float) -> void:
 	if not player_camera:
 		return
-	var target_fov := base_fov + (sprint_fov_boost if _is_sprinting else 0.0)
-	player_camera.fov = lerpf(player_camera.fov, target_fov, 8.0 * delta)
+	var target_fov := base_fov
+	if is_aiming and weapon_manager and weapon_manager.get_current_weapon():
+		target_fov = weapon_manager.get_current_weapon().aim_fov
+	elif _is_sprinting:
+		target_fov = base_fov + sprint_fov_boost
+	player_camera.fov = lerpf(player_camera.fov, target_fov, 10.0 * delta)
