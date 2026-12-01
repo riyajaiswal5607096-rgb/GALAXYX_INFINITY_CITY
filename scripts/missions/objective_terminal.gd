@@ -34,7 +34,7 @@ func activate_terminal() -> void:
 	if is_activated:
 		return
 	is_activated = true
-	monitoring = false
+	set_deferred("monitoring", false)
 	if _ring_mesh and _ring_mesh.mesh:
 		var mat := StandardMaterial3D.new()
 		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED

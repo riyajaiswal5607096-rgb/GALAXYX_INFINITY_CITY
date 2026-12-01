@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/modes/showdown_manager.gd" id="1_mgr"]
 [ext_resource type="PackedScene" path="res://scenes/world/infinity_city/environment/city_environment.tscn" id="2_env"]
-[ext_resource type="Material" path="res://assets/materials/city/mat_road_asphalt.tres" id="3_floor"]
+[ext_resource type="Material" path="res://assets/materials/city/mat_plaza_floor.tres" id="3_floor"]
 [ext_resource type="Material" path="res://assets/materials/city/mat_building_cladding.tres" id="4_wall"]
 [ext_resource type="Material" path="res://assets/materials/city/mat_neon_cyan.tres" id="5_cyan"]
 [ext_resource type="Material" path="res://assets/materials/city/mat_neon_magenta.tres" id="6_mag"]

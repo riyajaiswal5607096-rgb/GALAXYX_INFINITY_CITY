@@ -40,7 +40,7 @@ func collect_now() -> void:
 	if _collected:
 		return
 	_collected = true
-	monitoring = false
+	set_deferred("monitoring", false)
 	_spawn_collect_burst()
 	collected.emit(crystal_index)
 	queue_free()

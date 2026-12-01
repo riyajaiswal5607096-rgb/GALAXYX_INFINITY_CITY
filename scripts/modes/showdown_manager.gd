@@ -66,8 +66,8 @@ func _ready() -> void:
 	vp2.world_3d = vp1.world_3d
 
 	var picks := GameModeConfig.get_showdown_heroes()
-	_spawn_duelist(1, String(picks[0]), SPAWN_P1, -PI * 0.5)
-	_spawn_duelist(2, String(picks[1]), SPAWN_P2, PI * 0.5)
+	_spawn_duelist(1, String(picks.get("p1_hero", "hero_nova")), SPAWN_P1, -PI * 0.5)
+	_spawn_duelist(2, String(picks.get("p2_hero", "volt_striker")), SPAWN_P2, PI * 0.5)
 
 	if rematch_btn:
 		rematch_btn.pressed.connect(restart_match)

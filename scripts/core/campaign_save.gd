@@ -112,8 +112,8 @@ static func start_new_game(hero_id: String = "hero_nova", variant_idx: int = 0, 
 
 static func record_mission_complete(mission_idx: int) -> Dictionary:
 	var data := load_campaign()
-	var idx := clampi(mission_idx, 0, MISSION_IDS.size() - 1)
-	var mid := MISSION_IDS[idx]
+	var idx: int = clampi(mission_idx, 0, MISSION_IDS.size() - 1)
+	var mid: String = String(MISSION_IDS[idx])
 
 	var comp: Array = data["completed_missions"]
 	if not (mid in comp):
@@ -123,7 +123,7 @@ static func record_mission_complete(mission_idx: int) -> Dictionary:
 
 	var unl: Array = data["unlocked_missions"]
 	if idx + 1 < MISSION_IDS.size():
-		var next_id := MISSION_IDS[idx + 1]
+		var next_id: String = String(MISSION_IDS[idx + 1])
 		if not (next_id in unl):
 			unl.append(next_id)
 		data["current_mission_idx"] = maxi(int(data["current_mission_idx"]), idx + 1)

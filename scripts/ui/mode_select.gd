@@ -51,8 +51,8 @@ func _populate_showdown_pickers() -> void:
 		p1_hero_opt.add_item(prof.display_name)
 		p2_hero_opt.add_item(prof.display_name)
 	var saved := GameModeConfig.get_showdown_heroes()
-	var p1_id := String(saved[0])
-	var p2_id := String(saved[1])
+	var p1_id := String(saved.get("p1_hero", "hero_nova"))
+	var p2_id := String(saved.get("p2_hero", "volt_striker"))
 	for i in range(_heroes.size()):
 		if _heroes[i].hero_id == p1_id:
 			p1_hero_opt.selected = i

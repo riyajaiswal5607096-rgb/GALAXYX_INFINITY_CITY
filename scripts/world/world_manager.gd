@@ -109,7 +109,13 @@ func _ready() -> void:
 		streaming_manager.set_target(hero)
 		if city_navigation:
 			city_navigation.bind_hud(hero, nav_district_label, nav_zone_label, nav_coords_label, nav_nearest_label, nav_obj_dist_label)
-			city_navigation.set_zone_text("Infinity Central District", "Central Plaza")
+			var gx: int = int(round(spawn_pos.x / 50.0))
+			var gz: int = int(round(spawn_pos.z / 50.0))
+			var init_cell := streaming_manager.get_cell_at_grid(Vector2i(gx, gz))
+			if init_cell:
+				city_navigation.set_zone_text(init_cell.district_name, init_cell.zone_label)
+			else:
+				city_navigation.set_zone_text("Infinity Central District", "Central Plaza")
 			if mission_manager:
 				city_navigation.set_active_objectives(mission_manager.get_active_objectives())
 		print("GALAXYX: INFINITY CITY READY! Mode=", _active_mode, " Hero=", hero.hero_profile.display_name if hero.hero_profile else "Hero", " Pos=", hero.global_position)
