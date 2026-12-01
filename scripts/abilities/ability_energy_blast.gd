@@ -21,6 +21,7 @@ func _execute() -> void:
 	var spawn_pos := hero.global_position + Vector3(0.0, 1.32, 0.0) + forward * 1.0
 	var proj := EnergyBlastProjectile.new()
 	proj.shooter = hero
+	proj.target_mask = hero.pvp_target_mask
 	proj.damage = projectile_damage
 	proj.speed = projectile_speed
 	proj.direction = forward

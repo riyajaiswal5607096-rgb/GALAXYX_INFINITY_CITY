@@ -32,6 +32,10 @@ signal respawned()
 
 @export_group("Mode")
 @export var preview_mode: bool = false
+@export var player_index: int = 1
+@export var pvp_target_mask: int = 1 | 4
+@export var enemy_hero_group: String = ""
+@export var external_input_only: bool = false
 
 @onready var visual_root: Node3D = $VisualRoot
 @onready var hero_model: Node3D = $VisualRoot/HeroModel
@@ -65,10 +69,12 @@ var _base_surface_materials: Array[Material] = []
 var _variant_index: int = 0
 var _preset_index: int = 0
 var _ability_node: Node = null
+var _sens_multiplier: float = 1.0
 
 
 func _ready() -> void:
 	_spawn_position = global_position
+	refresh_settings()
 	_apply_profile_stats()
 	_cache_base_materials()
 	_setup_animation_tree()
@@ -91,12 +97,29 @@ func _ready() -> void:
 	if player_camera:
 		player_camera.fov = base_fov
 		player_camera.current = true
-	if DisplayServer.get_name() != "headless":
+	if player_index == 1 and DisplayServer.get_name() != "headless":
 		set_mouse_captured(true)
 
 
+func refresh_settings() -> void:
+	var cfg := SettingsManager.load_settings()
+	_sens_multiplier = clampf(float(cfg.get("mouse_sensitivity", 1.0)), 0.3, 2.5)
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	if external_input_only:
+		return
+	process_player_input(event)
+
+
+func process_player_input(event: InputEvent) -> void:
 	if preview_mode or is_dead:
+		return
+	if player_index == 2:
+		if event.is_action_pressed("p2_ability"):
+			activate_ability()
+		elif weapon_manager:
+			weapon_manager.handle_input(event)
 		return
 	if event is InputEventMouseMotion and Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
 		rotate_camera_by(event.relative)
@@ -225,7 +248,7 @@ func set_damage_reduction(amount: float) -> void:
 	damage_reduction = clampf(amount, 0.0, 0.9)
 
 
-func take_damage(raw_amount: int) -> int:
+func take_damage(raw_amount: int, _source: String = "") -> int:
 	if is_dead:
 		return 0
 	var final_dmg: int = maxi(1, int(round(float(raw_amount) * (1.0 - damage_reduction))))
@@ -243,7 +266,8 @@ func _trigger_death() -> void:
 	if visual_root:
 		visual_root.rotation.x = -PI * 0.42
 		visual_root.position.y = 0.22
-	set_mouse_captured(false)
+	if player_index == 1:
+		set_mouse_captured(false)
 	died.emit()
 
 
@@ -307,8 +331,9 @@ func set_mouse_captured(captured: bool) -> void:
 func rotate_camera_by(relative: Vector2) -> void:
 	if not camera_pivot:
 		return
-	camera_pivot.rotate_y(-relative.x * mouse_sensitivity)
-	var new_pitch: float = camera_pivot.rotation.x - relative.y * mouse_sensitivity
+	var sens := mouse_sensitivity * _sens_multiplier
+	camera_pivot.rotate_y(-relative.x * sens)
+	var new_pitch: float = camera_pivot.rotation.x - relative.y * sens
 	camera_pivot.rotation.x = clampf(
 		new_pitch,
 		deg_to_rad(min_pitch_deg),
@@ -324,15 +349,32 @@ func apply_gravity(delta: float) -> void:
 
 
 func handle_jump() -> void:
-	if Input.is_action_just_pressed("jump") and is_on_floor():
+	var jump_act := "p2_jump" if player_index == 2 else "jump"
+	if Input.is_action_just_pressed(jump_act) and is_on_floor():
 		velocity.y = jump_velocity
 		_just_jumped = true
 
 
 func handle_movement(delta: float) -> void:
-	var input_vec := Input.get_vector("move_left", "move_right", "move_forward", "move_backward")
+	var input_vec: Vector2
+	var sprint_pressed: bool
+	if player_index == 2:
+		var turn_axis := Input.get_axis("p2_turn_left", "p2_turn_right")
+		var pitch_axis := 0.0
+		if Input.get_connected_joypads().size() > 0:
+			var raw_ry := Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y)
+			if absf(raw_ry) > 0.2:
+				pitch_axis = raw_ry
+		if absf(turn_axis) > 0.01 or absf(pitch_axis) > 0.01:
+			rotate_camera_by(Vector2(turn_axis * 720.0 * delta, pitch_axis * 480.0 * delta))
+		input_vec = Input.get_vector("p2_move_left", "p2_move_right", "p2_move_forward", "p2_move_backward")
+		sprint_pressed = Input.is_action_pressed("p2_sprint")
+	else:
+		input_vec = Input.get_vector("move_left", "move_right", "move_forward", "move_backward")
+		sprint_pressed = Input.is_action_pressed("sprint")
+
 	var move_dir := _get_camera_relative_direction(input_vec)
-	_is_sprinting = Input.is_action_pressed("sprint") and move_dir.length_squared() > 0.01
+	_is_sprinting = sprint_pressed and move_dir.length_squared() > 0.01
 
 	var target_speed := sprint_speed if _is_sprinting else walk_speed
 	var target_vel := Vector2(move_dir.x, move_dir.z) * target_speed

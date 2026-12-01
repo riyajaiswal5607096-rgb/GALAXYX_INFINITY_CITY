@@ -1,0 +1,522 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/modes/showdown_manager.gd" id="1_mgr"]
+[ext_resource type="PackedScene" path="res://scenes/world/infinity_city/environment/city_environment.tscn" id="2_env"]
+[ext_resource type="Material" path="res://assets/materials/city/mat_road_asphalt.tres" id="3_floor"]
+[ext_resource type="Material" path="res://assets/materials/city/mat_building_cladding.tres" id="4_wall"]
+[ext_resource type="Material" path="res://assets/materials/city/mat_neon_cyan.tres" id="5_cyan"]
+[ext_resource type="Material" path="res://assets/materials/city/mat_neon_magenta.tres" id="6_mag"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
+size = Vector3(42, 0.6, 42)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall_ns"]
+size = Vector3(42, 4.2, 1.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall_ew"]
+size = Vector3(1.2, 4.2, 42)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cover"]
+size = Vector3(3.2, 2.2, 3.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_center"]
+size = Vector3(4.5, 1.1, 4.5)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.04, 0.065, 0.13, 0.84)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0, 0.85, 1, 0.55)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp1"]
+bg_color = Color(0.12, 0.9, 1, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp2"]
+bg_color = Color(1, 0.25, 0.68, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[node name="GuardianShowdown" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_mgr")
+
+[node name="SplitRow" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 0
+
+[node name="VPC1" type="SubViewportContainer" parent="SplitRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+stretch = true
+
+[node name="ViewportP1" type="SubViewport" parent="SplitRow/VPC1"]
+unique_name_in_owner = true
+handle_input_locally = false
+size = Vector2i(640, 720)
+render_target_update_mode = 4
+
+[node name="ArenaWorld" type="Node3D" parent="SplitRow/VPC1/ViewportP1"]
+unique_name_in_owner = true
+
+[node name="CityEnvironment" parent="SplitRow/VPC1/ViewportP1/ArenaWorld" instance=ExtResource("2_env")]
+
+[node name="ArenaGeometry" type="StaticBody3D" parent="SplitRow/VPC1/ViewportP1/ArenaWorld"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="FloorCol" type="CollisionShape3D" parent="SplitRow/VPC1/ViewportP1/ArenaWorld/ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
+shape = SubResource("BoxShape3D_floor")
+
+[node name="FloorMesh" type="CSGBox3D" parent="SplitRow/VPC1/ViewportP1/ArenaWorld/ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
+size = Vector3(42, 0.6, 42)
+material = ExtResource("3_floor")
+
+[node name="CenterPlinthCol" type="CollisionShape3D" parent="SplitRow/VPC1/ViewportP1/ArenaWorld/ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+shape = SubResource("BoxShape3D_center")
+
+[node name="CenterPlinthMesh" type="CSGBox3D" parent="SplitRow/VPC1/ViewportP1/ArenaWorld/ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+size = Vector3(4.5, 1.1, 4.5)
+material = ExtResource("4_wall")
+
+[node name="CenterGlow" type="CSGBox3D" parent="SplitRow/VPC1/ViewportP1/ArenaWorld/ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.14, 0)
+size = Vector3(4.7, 0.08, 4.7)
+material = ExtResource("5_cyan")
+
+[node name="WallNorth" type="CollisionShape3D" parent="SplitRow/VPC1/ViewportP1/ArenaWorld/ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, -20.5)
+shape = SubResource("BoxShape3D_wall_ns")
+
+[node name="WallNorthMesh" type="CSGBox3D" parent="SplitRow/VPC1/ViewportP1/ArenaWorld/ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, -20.5)
+size = Vector3(42, 4.2, 1.2)
+material = ExtResource("4_wall")
+
+[node name="WallSouth" type="CollisionShape3D" parent="SplitRow/VPC1/ViewportP1/ArenaWorld/ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 20.5)
+shape = SubResource("BoxShape3D_wall_ns")
+
+[node name="WallSouthMesh" type="CSGBox3D" parent="SplitRow/VPC1/ViewportP1/ArenaWorld/ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 20.5)
+size = Vector3(42, 4.2, 1.2)
+material = ExtResource("4_wall")
+
+[node name="WallWest" type="CollisionShape3D" parent="SplitRow/VPC1/ViewportP1/ArenaWorld/ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.5, 2.1, 0)
+shape = SubResource("BoxShape3D_wall_ew")
+
+[node name="WallWestMesh" type="CSGBox3D" parent="SplitRow/VPC1/ViewportP1/ArenaWorld/ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.5, 2.1, 0)
+size = Vector3(1.2, 4.2, 42)
+material = ExtResource("4_wall")
+
+[node name="WallEast" type="CollisionShape3D" parent="SplitRow/VPC1/ViewportP1/ArenaWorld/ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.5, 2.1, 0)
+shape = SubResource("BoxShape3D_wall_ew")
+
+[node name="WallEastMesh" type="CSGBox3D" parent="SplitRow/VPC1/ViewportP1/ArenaWorld/ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.5, 2.1, 0)
+size = Vector3(1.2, 4.2, 42)
+material = ExtResource("4_wall")
+
+[node name="P1Strip" type="CSGBox3D" parent="SplitRow/VPC1/ViewportP1/ArenaWorld/ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.5, 4.3, 0)
+size = Vector3(1.3, 0.25, 40)
+material = ExtResource("5_cyan")
+
+[node name="P2Strip" type="CSGBox3D" parent="SplitRow/VPC1/ViewportP1/ArenaWorld/ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.5, 4.3, 0)
+size = Vector3(1.3, 0.25, 40)
+material = ExtResource("6_mag")
+
+[node name="CoverNW" type="CollisionShape3D" parent="SplitRow/VPC1/ViewportP1/ArenaWorld/ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 1.1, -7.5)
+shape = SubResource("BoxShape3D_cover")
+
+[node name="CoverNWMesh" type="CSGBox3D" parent="SplitRow/VPC1/ViewportP1/ArenaWorld/ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 1.1, -7.5)
+size = Vector3(3.2, 2.2, 3.2)
+material = ExtResource("4_wall")
+
+[node name="CoverNE" type="CollisionShape3D" parent="SplitRow/VPC1/ViewportP1/ArenaWorld/ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 1.1, -7.5)
+shape = SubResource("BoxShape3D_cover")
+
+[node name="CoverNEMesh" type="CSGBox3D" parent="SplitRow/VPC1/ViewportP1/ArenaWorld/ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 1.1, -7.5)
+size = Vector3(3.2, 2.2, 3.2)
+material = ExtResource("4_wall")
+
+[node name="CoverSW" type="CollisionShape3D" parent="SplitRow/VPC1/ViewportP1/ArenaWorld/ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 1.1, 7.5)
+shape = SubResource("BoxShape3D_cover")
+
+[node name="CoverSWMesh" type="CSGBox3D" parent="SplitRow/VPC1/ViewportP1/ArenaWorld/ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 1.1, 7.5)
+size = Vector3(3.2, 2.2, 3.2)
+material = ExtResource("4_wall")
+
+[node name="CoverSE" type="CollisionShape3D" parent="SplitRow/VPC1/ViewportP1/ArenaWorld/ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 1.1, 7.5)
+shape = SubResource("BoxShape3D_cover")
+
+[node name="CoverSEMesh" type="CSGBox3D" parent="SplitRow/VPC1/ViewportP1/ArenaWorld/ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 1.1, 7.5)
+size = Vector3(3.2, 2.2, 3.2)
+material = ExtResource("4_wall")
+
+[node name="Divider" type="ColorRect" parent="SplitRow"]
+custom_minimum_size = Vector2(3, 0)
+layout_mode = 2
+color = Color(0.15, 0.9, 1, 0.8)
+
+[node name="VPC2" type="SubViewportContainer" parent="SplitRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+stretch = true
+
+[node name="ViewportP2" type="SubViewport" parent="SplitRow/VPC2"]
+unique_name_in_owner = true
+handle_input_locally = false
+size = Vector2i(640, 720)
+render_target_update_mode = 4
+
+[node name="SplitHUD" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="ScoreboardPanel" type="PanelContainer" parent="SplitHUD"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -210.0
+offset_top = 12.0
+offset_right = 210.0
+offset_bottom = 66.0
+grow_horizontal = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="HBox" type="HBoxContainer" parent="SplitHUD/ScoreboardPanel"]
+layout_mode = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="ScoreP1Label" type="Label" parent="SplitHUD/ScoreboardPanel/HBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.15, 0.92, 1, 1)
+theme_override_font_sizes/font_size = 18
+text = "P1: 0 / 5"
+
+[node name="MatchTimerLabel" type="Label" parent="SplitHUD/ScoreboardPanel/HBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.92, 0.45, 1)
+theme_override_font_sizes/font_size = 20
+text = "03:00"
+
+[node name="ScoreP2Label" type="Label" parent="SplitHUD/ScoreboardPanel/HBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.3, 0.72, 1)
+theme_override_font_sizes/font_size = 18
+text = "P2: 0 / 5"
+
+[node name="FeedLabel" type="Label" parent="SplitHUD"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -220.0
+offset_top = 74.0
+offset_right = 220.0
+offset_bottom = 104.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.35, 1)
+theme_override_font_sizes/font_size = 16
+text = "ELIMINATION!"
+horizontal_alignment = 1
+
+[node name="PadStatusLabel" type="Label" parent="SplitHUD"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -360.0
+offset_top = -28.0
+offset_right = 360.0
+offset_bottom = -6.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.84, 0.92, 1, 0.85)
+theme_override_font_sizes/font_size = 11
+text = "P1: Mouse+WASD | P2: Gamepad + Arrow Fallback"
+horizontal_alignment = 1
+
+[node name="P1Panel" type="PanelContainer" parent="SplitHUD"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = -132.0
+offset_right = 310.0
+offset_bottom = -32.0
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="M" type="MarginContainer" parent="SplitHUD/P1Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 8
+
+[node name="V" type="VBoxContainer" parent="SplitHUD/P1Panel/M"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="R1" type="HBoxContainer" parent="SplitHUD/P1Panel/M/V"]
+layout_mode = 2
+
+[node name="P1NameLabel" type="Label" parent="SplitHUD/P1Panel/M/V/R1"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.15, 0.92, 1, 1)
+text = "P1 • HERO NOVA"
+
+[node name="P1HpLabel" type="Label" parent="SplitHUD/P1Panel/M/V/R1"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "100/100"
+
+[node name="P1HpBar" type="ProgressBar" parent="SplitHUD/P1Panel/M/V"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+theme_override_styles/fill = SubResource("StyleBoxFlat_hp1")
+value = 100.0
+show_percentage = false
+
+[node name="P1WpnLabel" type="Label" parent="SplitHUD/P1Panel/M/V"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "Pulse Rifle (24/24)"
+
+[node name="P1CdLabel" type="Label" parent="SplitHUD/P1Panel/M/V"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "POWER: READY"
+
+[node name="P1Crosshair" type="ColorRect" parent="SplitHUD"]
+layout_mode = 0
+offset_left = 318.0
+offset_top = 358.0
+offset_right = 322.0
+offset_bottom = 362.0
+mouse_filter = 2
+color = Color(0.15, 0.95, 1, 0.85)
+
+[node name="P1RespawnLabel" type="Label" parent="SplitHUD"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 200.0
+offset_top = 280.0
+offset_right = 440.0
+offset_bottom = 310.0
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+theme_override_font_sizes/font_size = 18
+text = "RESPAWNING"
+horizontal_alignment = 1
+
+[node name="P2Panel" type="PanelContainer" parent="SplitHUD"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -310.0
+offset_top = -132.0
+offset_right = -18.0
+offset_bottom = -32.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="M" type="MarginContainer" parent="SplitHUD/P2Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 8
+
+[node name="V" type="VBoxContainer" parent="SplitHUD/P2Panel/M"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="R1" type="HBoxContainer" parent="SplitHUD/P2Panel/M/V"]
+layout_mode = 2
+
+[node name="P2NameLabel" type="Label" parent="SplitHUD/P2Panel/M/V/R1"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.3, 0.72, 1)
+text = "P2 • VOLT STRIKER"
+
+[node name="P2HpLabel" type="Label" parent="SplitHUD/P2Panel/M/V/R1"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "100/100"
+
+[node name="P2HpBar" type="ProgressBar" parent="SplitHUD/P2Panel/M/V"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+theme_override_styles/fill = SubResource("StyleBoxFlat_hp2")
+value = 100.0
+show_percentage = false
+
+[node name="P2WpnLabel" type="Label" parent="SplitHUD/P2Panel/M/V"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "Pulse Rifle (24/24)"
+
+[node name="P2CdLabel" type="Label" parent="SplitHUD/P2Panel/M/V"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "POWER: READY"
+
+[node name="P2Crosshair" type="ColorRect" parent="SplitHUD"]
+layout_mode = 0
+offset_left = 958.0
+offset_top = 358.0
+offset_right = 962.0
+offset_bottom = 362.0
+mouse_filter = 2
+color = Color(1, 0.3, 0.72, 0.85)
+
+[node name="P2RespawnLabel" type="Label" parent="SplitHUD"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 840.0
+offset_top = 280.0
+offset_right = 1080.0
+offset_bottom = 310.0
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+theme_override_font_sizes/font_size = 18
+text = "RESPAWNING"
+horizontal_alignment = 1
+
+[node name="VictoryOverlay" type="ColorRect" parent="SplitHUD"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.03, 0.08, 0.84)
+
+[node name="Center" type="CenterContainer" parent="SplitHUD/VictoryOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Card" type="PanelContainer" parent="SplitHUD/VictoryOverlay/Center"]
+custom_minimum_size = Vector2(460, 230)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="M" type="MarginContainer" parent="SplitHUD/VictoryOverlay/Center/Card"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 20
+
+[node name="V" type="VBoxContainer" parent="SplitHUD/VictoryOverlay/Center/Card/M"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="VictoryTitleLabel" type="Label" parent="SplitHUD/VictoryOverlay/Center/Card/M/V"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.18, 0.96, 1, 1)
+theme_override_font_sizes/font_size = 24
+text = "PLAYER 1 WINS THE SHOWDOWN!"
+horizontal_alignment = 1
+
+[node name="VictoryStatsLabel" type="Label" parent="SplitHUD/VictoryOverlay/Center/Card/M/V"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "FINAL SCORE: P1 5 — 2 P2"
+horizontal_alignment = 1
+
+[node name="Btns" type="HBoxContainer" parent="SplitHUD/VictoryOverlay/Center/Card/M/V"]
+layout_mode = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="RematchButton" type="Button" parent="SplitHUD/VictoryOverlay/Center/Card/M/V/Btns"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 40)
+layout_mode = 2
+text = "REMATCH"
+
+[node name="MenuButton" type="Button" parent="SplitHUD/VictoryOverlay/Center/Card/M/V/Btns"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 40)
+layout_mode = 2
+text = "MODE SELECT"

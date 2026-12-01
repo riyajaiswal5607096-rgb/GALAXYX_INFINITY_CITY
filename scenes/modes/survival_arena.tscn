@@ -1,0 +1,517 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/modes/survival_manager.gd" id="1_mgr"]
+[ext_resource type="PackedScene" path="res://scenes/world/infinity_city/environment/city_environment.tscn" id="2_env"]
+[ext_resource type="Material" path="res://assets/materials/city/mat_road_asphalt.tres" id="3_floor"]
+[ext_resource type="Material" path="res://assets/materials/city/mat_building_cladding.tres" id="4_wall"]
+[ext_resource type="Material" path="res://assets/materials/city/mat_neon_cyan.tres" id="5_cyan"]
+[ext_resource type="Material" path="res://assets/materials/city/mat_neon_magenta.tres" id="6_mag"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
+size = Vector3(50, 0.6, 50)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall_ns"]
+size = Vector3(50, 4.5, 1.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall_ew"]
+size = Vector3(1.2, 4.5, 50)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cover"]
+size = Vector3(3.6, 2.2, 3.6)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.04, 0.065, 0.125, 0.82)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0, 0.82, 1, 0.45)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp"]
+bg_color = Color(0.18, 0.92, 0.56, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cd"]
+bg_color = Color(0.1, 0.85, 1, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_boss"]
+bg_color = Color(0.95, 0.22, 0.55, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="SurvivalArena" type="Node3D"]
+script = ExtResource("1_mgr")
+
+[node name="CityEnvironment" parent="." instance=ExtResource("2_env")]
+
+[node name="ArenaGeometry" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="FloorCol" type="CollisionShape3D" parent="ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
+shape = SubResource("BoxShape3D_floor")
+
+[node name="FloorMesh" type="CSGBox3D" parent="ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
+size = Vector3(50, 0.6, 50)
+material = ExtResource("3_floor")
+
+[node name="CenterRing" type="CSGCylinder3D" parent="ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+radius = 5.5
+height = 0.04
+sides = 24
+material = ExtResource("5_cyan")
+
+[node name="WallNorth" type="CollisionShape3D" parent="ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, -24.5)
+shape = SubResource("BoxShape3D_wall_ns")
+
+[node name="WallNorthMesh" type="CSGBox3D" parent="ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, -24.5)
+size = Vector3(50, 4.5, 1.2)
+material = ExtResource("4_wall")
+
+[node name="WallSouth" type="CollisionShape3D" parent="ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, 24.5)
+shape = SubResource("BoxShape3D_wall_ns")
+
+[node name="WallSouthMesh" type="CSGBox3D" parent="ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, 24.5)
+size = Vector3(50, 4.5, 1.2)
+material = ExtResource("4_wall")
+
+[node name="WallWest" type="CollisionShape3D" parent="ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.5, 2.25, 0)
+shape = SubResource("BoxShape3D_wall_ew")
+
+[node name="WallWestMesh" type="CSGBox3D" parent="ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.5, 2.25, 0)
+size = Vector3(1.2, 4.5, 50)
+material = ExtResource("4_wall")
+
+[node name="WallEast" type="CollisionShape3D" parent="ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.5, 2.25, 0)
+shape = SubResource("BoxShape3D_wall_ew")
+
+[node name="WallEastMesh" type="CSGBox3D" parent="ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.5, 2.25, 0)
+size = Vector3(1.2, 4.5, 50)
+material = ExtResource("4_wall")
+
+[node name="TrimNorth" type="CSGBox3D" parent="ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, -24.5)
+size = Vector3(48, 0.25, 1.3)
+material = ExtResource("6_mag")
+
+[node name="TrimSouth" type="CSGBox3D" parent="ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 24.5)
+size = Vector3(48, 0.25, 1.3)
+material = ExtResource("6_mag")
+
+[node name="CoverNW" type="CollisionShape3D" parent="ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 1.1, -9.5)
+shape = SubResource("BoxShape3D_cover")
+
+[node name="CoverNWMesh" type="CSGBox3D" parent="ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 1.1, -9.5)
+size = Vector3(3.6, 2.2, 3.6)
+material = ExtResource("4_wall")
+
+[node name="CoverNE" type="CollisionShape3D" parent="ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 1.1, -9.5)
+shape = SubResource("BoxShape3D_cover")
+
+[node name="CoverNEMesh" type="CSGBox3D" parent="ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 1.1, -9.5)
+size = Vector3(3.6, 2.2, 3.6)
+material = ExtResource("4_wall")
+
+[node name="CoverSW" type="CollisionShape3D" parent="ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 1.1, 9.5)
+shape = SubResource("BoxShape3D_cover")
+
+[node name="CoverSWMesh" type="CSGBox3D" parent="ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 1.1, 9.5)
+size = Vector3(3.6, 2.2, 3.6)
+material = ExtResource("4_wall")
+
+[node name="CoverSE" type="CollisionShape3D" parent="ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 1.1, 9.5)
+shape = SubResource("BoxShape3D_cover")
+
+[node name="CoverSEMesh" type="CSGBox3D" parent="ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 1.1, 9.5)
+size = Vector3(3.6, 2.2, 3.6)
+material = ExtResource("4_wall")
+
+[node name="HeroSpawnPoint" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 12)
+
+[node name="EnemyContainer" type="Node3D" parent="."]
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="TopBarAnchor" type="MarginContainer" parent="HUD"]
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 80.0
+grow_horizontal = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 20
+
+[node name="TopPanel" type="PanelContainer" parent="HUD/TopBarAnchor"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="TopMargin" type="MarginContainer" parent="HUD/TopBarAnchor/TopPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 10
+
+[node name="TopHBox" type="HBoxContainer" parent="HUD/TopBarAnchor/TopPanel/TopMargin"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="ModeTitle" type="Label" parent="HUD/TopBarAnchor/TopPanel/TopMargin/TopHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.35, 0.72, 1)
+theme_override_font_sizes/font_size = 18
+text = "ALIEN INVASION — SURVIVAL"
+
+[node name="WaveLabel" type="Label" parent="HUD/TopBarAnchor/TopPanel/TopMargin/TopHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.92, 1, 1)
+theme_override_font_sizes/font_size = 18
+text = "WAVE 1"
+
+[node name="RemainingLabel" type="Label" parent="HUD/TopBarAnchor/TopPanel/TopMargin/TopHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+theme_override_font_sizes/font_size = 16
+text = "HOSTILES: 4"
+
+[node name="ScoreLabel" type="Label" parent="HUD/TopBarAnchor/TopPanel/TopMargin/TopHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 1, 0.7, 1)
+theme_override_font_sizes/font_size = 16
+text = "SCORE: 0"
+
+[node name="TimeLabel" type="Label" parent="HUD/TopBarAnchor/TopPanel/TopMargin/TopHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.95, 1, 1)
+theme_override_font_sizes/font_size = 16
+text = "TIME 00:00"
+
+[node name="BannerLabel" type="Label" parent="HUD"]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260.0
+offset_top = -170.0
+offset_right = 260.0
+offset_bottom = -132.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.35, 1)
+theme_override_font_sizes/font_size = 20
+text = "WAVE 1 INCOMING!"
+horizontal_alignment = 1
+
+[node name="BossHudPanel" type="PanelContainer" parent="HUD"]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -200.0
+offset_top = 86.0
+offset_right = 200.0
+offset_bottom = 148.0
+grow_horizontal = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="BossVBox" type="VBoxContainer" parent="HUD/BossHudPanel"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="BossRow" type="HBoxContainer" parent="HUD/BossHudPanel/BossVBox"]
+layout_mode = 2
+
+[node name="BossTitle" type="Label" parent="HUD/BossHudPanel/BossVBox/BossRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.35, 0.8, 1)
+text = "VOID COLOSSUS"
+
+[node name="BossHpLabel" type="Label" parent="HUD/BossHudPanel/BossVBox/BossRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "850 / 850"
+
+[node name="BossShieldBar" type="ProgressBar" parent="HUD/BossHudPanel/BossVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 6)
+layout_mode = 2
+theme_override_styles/fill = SubResource("StyleBoxFlat_cd")
+max_value = 200.0
+value = 200.0
+show_percentage = false
+
+[node name="BossHpBar" type="ProgressBar" parent="HUD/BossHudPanel/BossVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+theme_override_styles/fill = SubResource("StyleBoxFlat_boss")
+max_value = 850.0
+value = 850.0
+show_percentage = false
+
+[node name="Crosshair" type="Control" parent="HUD"]
+unique_name_in_owner = true
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -12.0
+offset_top = -12.0
+offset_right = 12.0
+offset_bottom = 12.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Top" type="ColorRect" parent="HUD/Crosshair"]
+layout_mode = 0
+offset_left = 11.0
+offset_top = 2.0
+offset_right = 13.0
+offset_bottom = 8.0
+mouse_filter = 2
+color = Color(0.15, 0.95, 1, 0.85)
+
+[node name="Bottom" type="ColorRect" parent="HUD/Crosshair"]
+layout_mode = 0
+offset_left = 11.0
+offset_top = 16.0
+offset_right = 13.0
+offset_bottom = 22.0
+mouse_filter = 2
+color = Color(0.15, 0.95, 1, 0.85)
+
+[node name="Left" type="ColorRect" parent="HUD/Crosshair"]
+layout_mode = 0
+offset_left = 2.0
+offset_top = 11.0
+offset_right = 8.0
+offset_bottom = 13.0
+mouse_filter = 2
+color = Color(0.15, 0.95, 1, 0.85)
+
+[node name="Right" type="ColorRect" parent="HUD/Crosshair"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 11.0
+offset_right = 22.0
+offset_bottom = 13.0
+mouse_filter = 2
+color = Color(0.15, 0.95, 1, 0.85)
+
+[node name="BottomLeft" type="MarginContainer" parent="HUD"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -150.0
+offset_right = 360.0
+grow_vertical = 0
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_bottom = 18
+
+[node name="HeroPanel" type="PanelContainer" parent="HUD/BottomLeft"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="M" type="MarginContainer" parent="HUD/BottomLeft/HeroPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 8
+
+[node name="V" type="VBoxContainer" parent="HUD/BottomLeft/HeroPanel/M"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Row1" type="HBoxContainer" parent="HUD/BottomLeft/HeroPanel/M/V"]
+layout_mode = 2
+
+[node name="HudHeroName" type="Label" parent="HUD/BottomLeft/HeroPanel/M/V/Row1"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "HERO NOVA"
+
+[node name="HudHealthLabel" type="Label" parent="HUD/BottomLeft/HeroPanel/M/V/Row1"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "100 / 100 HP"
+
+[node name="HudHealthBar" type="ProgressBar" parent="HUD/BottomLeft/HeroPanel/M/V"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+theme_override_styles/fill = SubResource("StyleBoxFlat_hp")
+value = 100.0
+show_percentage = false
+
+[node name="Row2" type="HBoxContainer" parent="HUD/BottomLeft/HeroPanel/M/V"]
+layout_mode = 2
+
+[node name="HudAbilityName" type="Label" parent="HUD/BottomLeft/HeroPanel/M/V/Row2"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "[Q] Energy Blast"
+
+[node name="HudCooldownLabel" type="Label" parent="HUD/BottomLeft/HeroPanel/M/V/Row2"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "READY"
+
+[node name="HudCooldownBar" type="ProgressBar" parent="HUD/BottomLeft/HeroPanel/M/V"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+theme_override_styles/fill = SubResource("StyleBoxFlat_cd")
+value = 100.0
+show_percentage = false
+
+[node name="BottomRight" type="MarginContainer" parent="HUD"]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -270.0
+offset_top = -95.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 18
+
+[node name="WpnPanel" type="PanelContainer" parent="HUD/BottomRight"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="WM" type="MarginContainer" parent="HUD/BottomRight/WpnPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 8
+
+[node name="WV" type="VBoxContainer" parent="HUD/BottomRight/WpnPanel/WM"]
+layout_mode = 2
+
+[node name="HudWeaponName" type="Label" parent="HUD/BottomRight/WpnPanel/WM/WV"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "[1] Pulse Rifle"
+
+[node name="HudAmmoLabel" type="Label" parent="HUD/BottomRight/WpnPanel/WM/WV"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "24 / 24"
+
+[node name="GameOverOverlay" type="ColorRect" parent="HUD"]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.02, 0.06, 0.84)
+
+[node name="Center" type="CenterContainer" parent="HUD/GameOverOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Card" type="PanelContainer" parent="HUD/GameOverOverlay/Center"]
+custom_minimum_size = Vector2(440, 260)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="M" type="MarginContainer" parent="HUD/GameOverOverlay/Center/Card"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 20
+
+[node name="V" type="VBoxContainer" parent="HUD/GameOverOverlay/Center/Card/M"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="OverTitle" type="Label" parent="HUD/GameOverOverlay/Center/Card/M/V"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.3, 0.55, 1)
+theme_override_font_sizes/font_size = 26
+text = "SURVIVAL ENDED"
+horizontal_alignment = 1
+
+[node name="FinalStatsLabel" type="Label" parent="HUD/GameOverOverlay/Center/Card/M/V"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "WAVES REACHED: 1"
+horizontal_alignment = 1
+
+[node name="Btns" type="HBoxContainer" parent="HUD/GameOverOverlay/Center/Card/M/V"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="RestartButton" type="Button" parent="HUD/GameOverOverlay/Center/Card/M/V/Btns"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 40)
+layout_mode = 2
+text = "PLAY AGAIN"
+
+[node name="MenuButton" type="Button" parent="HUD/GameOverOverlay/Center/Card/M/V/Btns"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 40)
+layout_mode = 2
+text = "MODE SELECT"

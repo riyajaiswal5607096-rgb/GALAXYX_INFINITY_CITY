@@ -78,20 +78,36 @@ func _process(delta: float) -> void:
 		_weapon_mount.position = Vector3(0.32, 1.24 + drop, -0.34 + _recoil_offset)
 		_weapon_mount.rotation.x = _recoil_offset * 1.4 - _switch_anim_t * 0.45
 
-	# Aim handling (RMB or fallback V)
-	hero.is_aiming = Input.is_action_pressed("aim_weapon")
+	# Aim handling (RMB or fallback V for P1; Left Trigger for P2 gamepad)
+	if hero.player_index == 2:
+		hero.is_aiming = Input.get_connected_joypads().size() > 0 and Input.get_joy_axis(0, JOY_AXIS_TRIGGER_LEFT) > 0.4
+	else:
+		hero.is_aiming = Input.is_action_pressed("aim_weapon")
 
-	# Continuous fire for automatic weapons when holding LMB (while captured) or F
+	# Continuous fire for automatic weapons
 	var prof := get_current_weapon()
 	if prof and prof.automatic:
-		var mouse_fire := Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED
-		var key_fire := Input.is_key_pressed(KEY_F)
-		if mouse_fire or key_fire:
-			try_fire()
+		if hero.player_index == 2:
+			var pad_rt := Input.get_connected_joypads().size() > 0 and Input.get_joy_axis(0, JOY_AXIS_TRIGGER_RIGHT) > 0.45
+			if Input.is_action_pressed("p2_fire") or pad_rt:
+				try_fire()
+		else:
+			var mouse_fire := Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED
+			var key_fire := Input.is_key_pressed(KEY_F)
+			if mouse_fire or key_fire:
+				try_fire()
 
 
 func handle_input(event: InputEvent) -> void:
 	if not hero or hero.is_dead or hero.preview_mode:
+		return
+	if hero.player_index == 2:
+		if event.is_action_pressed("p2_weapon_next"):
+			switch_weapon((current_index + 1) % maxi(1, weapons.size()))
+		elif event.is_action_pressed("p2_reload"):
+			reload()
+		elif event.is_action_pressed("p2_fire"):
+			try_fire()
 		return
 	if event.is_action_pressed("weapon_slot_1"):
 		switch_weapon(0)
@@ -194,9 +210,15 @@ func try_fire() -> bool:
 		_spawn_beam_tracer(muzzle_pos, target_point, prof.beam_color)
 		var collider: Node = aim_data["collider"]
 		if collider and collider.has_method("take_damage"):
-			var hp_before := int(collider.get("current_hp")) if collider.get("current_hp") != null else -1
+			var hp_raw: Variant = collider.get("current_hp")
+			if hp_raw == null:
+				hp_raw = collider.get("current_health")
+			var hp_before: int = int(hp_raw) if hp_raw != null else -1
 			collider.call("take_damage", prof.damage, prof.display_name)
-			var hp_after := int(collider.get("current_hp")) if collider.get("current_hp") != null else -1
+			var hp_after_raw: Variant = collider.get("current_hp")
+			if hp_after_raw == null:
+				hp_after_raw = collider.get("current_health")
+			var hp_after: int = int(hp_after_raw) if hp_after_raw != null else -1
 			var killed := (hp_before > 0 and hp_after == 0)
 			hit_confirmed.emit(prof.damage, killed)
 			if _hit_player and DisplayServer.get_name() != "headless":
@@ -237,8 +259,9 @@ func _compute_aim_hit(prof: WeaponProfile) -> Dictionary:
 
 	var end_pos := origin + dir * prof.max_range
 	var space := hero.get_world_3d().direct_space_state
+	var tmask: int = hero.pvp_target_mask if hero else (1 | 4)
 	if space:
-		var q := PhysicsRayQueryParameters3D.create(origin, end_pos, 1 | 4)
+		var q := PhysicsRayQueryParameters3D.create(origin, end_pos, tmask)
 		q.collide_with_bodies = true
 		q.collide_with_areas = true
 		q.exclude = [hero.get_rid()]
@@ -260,6 +283,8 @@ func _fire_projectile(prof: WeaponProfile, muzzle_pos: Vector3, target_point: Ve
 		dir = hero.get_facing_forward()
 	var proj := WeaponProjectile.new()
 	proj.shooter = hero
+	proj.target_mask = hero.pvp_target_mask
+	proj.shooter_enemy_group = hero.enemy_hero_group
 	proj.direction = dir
 	proj.speed = prof.projectile_speed
 	proj.damage = prof.damage
@@ -269,7 +294,10 @@ func _fire_projectile(prof: WeaponProfile, muzzle_pos: Vector3, target_point: Ve
 	if world is Node3D:
 		proj.position = (world as Node3D).to_local(muzzle_pos)
 	proj.hit_target.connect(func(tgt: Node, dmg: int):
-		var killed := tgt.get("current_hp") != null and int(tgt.get("current_hp")) <= 0
+		var hp_val: Variant = tgt.get("current_hp")
+		if hp_val == null:
+			hp_val = tgt.get("current_health")
+		var killed := hp_val != null and int(hp_val) <= 0
 		hit_confirmed.emit(dmg, killed)
 		if _hit_player and DisplayServer.get_name() != "headless":
 			_hit_player.play()

@@ -8,6 +8,7 @@ extends Area3D
 
 var direction: Vector3 = Vector3.FORWARD
 var shooter: Node = null
+var target_mask: int = 1 | 4
 var _age: float = 0.0
 var _impacted: bool = false
 
@@ -16,7 +17,7 @@ func _ready() -> void:
 	monitoring = true
 	monitorable = false
 	collision_layer = 0
-	collision_mask = 1 | 4  # World (1) + Test Targets (4)
+	collision_mask = target_mask
 	body_entered.connect(_on_hit_node)
 	area_entered.connect(_on_hit_node)
 	_build_visuals()

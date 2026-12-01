@@ -21,8 +21,13 @@ func _execute() -> void:
 	var center := hero.global_position + Vector3(0.0, 0.9, 0.0)
 	var hit_positions: Array[Vector3] = []
 
-	for target in hero.get_tree().get_nodes_in_group("damageable_targets"):
-		if not is_instance_valid(target) or not (target is Node3D):
+	var targets: Array[Node] = []
+	targets.append_array(hero.get_tree().get_nodes_in_group("damageable_targets"))
+	if not hero.enemy_hero_group.is_empty():
+		targets.append_array(hero.get_tree().get_nodes_in_group(hero.enemy_hero_group))
+
+	for target in targets:
+		if not is_instance_valid(target) or target == hero or not (target is Node3D):
 			continue
 		var tnode := target as Node3D
 		if tnode.global_position.distance_to(hero.global_position) <= strike_radius:

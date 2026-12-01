@@ -5,6 +5,8 @@ extends Area3D
 signal hit_target(target: Node, damage: int)
 
 var shooter: Node = null
+var target_mask: int = 1 | 4
+var shooter_enemy_group: String = ""
 var direction: Vector3 = Vector3.FORWARD
 var speed: float = 32.0
 var damage: int = 46
@@ -21,7 +23,7 @@ func _ready() -> void:
 	monitoring = true
 	monitorable = false
 	collision_layer = 0
-	collision_mask = 1 | 4
+	collision_mask = target_mask
 	body_entered.connect(_on_hit)
 	area_entered.connect(_on_hit)
 	_build_visuals()
@@ -62,8 +64,12 @@ func _on_hit(node: Node) -> void:
 		hit_target.emit(node, damage)
 
 	if splash_radius > 0.1 and is_inside_tree():
-		for t in get_tree().get_nodes_in_group("damageable_targets"):
-			if not is_instance_valid(t) or t == node or not (t is Node3D):
+		var candidates: Array[Node] = []
+		candidates.append_array(get_tree().get_nodes_in_group("damageable_targets"))
+		if not shooter_enemy_group.is_empty():
+			candidates.append_array(get_tree().get_nodes_in_group(shooter_enemy_group))
+		for t in candidates:
+			if not is_instance_valid(t) or t == node or t == shooter or not (t is Node3D):
 				continue
 			var tn := t as Node3D
 			var d := tn.global_position.distance_to(global_position)
