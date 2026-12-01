@@ -473,7 +473,14 @@ text = "CONFIRM & ENTER CITY"
 
 [node name="TestArenaButton" type="Button" parent="MainMargin/RootVBox/ContentRow/RightPanel/RightMargin/RightVBox/DeployRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(110, 48)
+custom_minimum_size = Vector2(96, 48)
 layout_mode = 2
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 11
 text = "TEST ARENA"
+
+[node name="ModeSelectButton" type="Button" parent="MainMargin/RootVBox/ContentRow/RightPanel/RightMargin/RightVBox/DeployRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(88, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "MODES"

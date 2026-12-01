@@ -8,6 +8,7 @@ signal hero_confirmed(hero_id: String, variant_idx: int, preset_idx: int)
 
 const CITY_SCENE_PATH := "res://scenes/world/infinity_city/infinity_city.tscn"
 const ARENA_SCENE_PATH := "res://scenes/world/test_arena.tscn"
+const MODE_SELECT_PATH := "res://scenes/ui/mode_select.tscn"
 
 @onready var hero_list_box: VBoxContainer = %HeroListBox
 @onready var hero_name_label: Label = %HeroNameLabel
@@ -33,6 +34,7 @@ const ARENA_SCENE_PATH := "res://scenes/world/test_arena.tscn"
 @onready var podium_ring: CSGCylinder3D = %PodiumRing
 @onready var deploy_button: Button = %DeployButton
 @onready var test_arena_button: Button = get_node_or_null("%TestArenaButton")
+@onready var mode_select_button: Button = get_node_or_null("%ModeSelectButton")
 @onready var rotate_left_btn: Button = %RotateLeftBtn
 @onready var rotate_right_btn: Button = %RotateRightBtn
 @onready var reset_rot_btn: Button = %ResetRotBtn
@@ -78,6 +80,8 @@ func _connect_controls() -> void:
 		deploy_button.pressed.connect(_on_deploy_pressed)
 	if test_arena_button:
 		test_arena_button.pressed.connect(_on_test_arena_pressed)
+	if mode_select_button:
+		mode_select_button.pressed.connect(_on_mode_select_pressed)
 	if rotate_left_btn:
 		rotate_left_btn.pressed.connect(func(): _target_yaw -= 0.65)
 	if rotate_right_btn:
@@ -293,8 +297,16 @@ func _on_deploy_pressed() -> void:
 		return
 	var prof := _heroes[_selected_idx]
 	HeroDatabase.save_loadout(prof.hero_id, _variant_idx, _preset_idx)
+	GameModeConfig.set_active_mode(GameModeConfig.Mode.FREE_ROAM, 0)
 	hero_confirmed.emit(prof.hero_id, _variant_idx, _preset_idx)
 	get_tree().change_scene_to_file(CITY_SCENE_PATH)
+
+
+func _on_mode_select_pressed() -> void:
+	if not _heroes.is_empty():
+		var prof := _heroes[_selected_idx]
+		HeroDatabase.save_loadout(prof.hero_id, _variant_idx, _preset_idx)
+	get_tree().change_scene_to_file(MODE_SELECT_PATH)
 
 
 func _on_test_arena_pressed() -> void:
