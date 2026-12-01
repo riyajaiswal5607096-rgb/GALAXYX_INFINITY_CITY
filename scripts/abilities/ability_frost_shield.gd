@@ -36,7 +36,7 @@ func is_shield_active() -> bool:
 
 
 func _execute() -> void:
-	_active_timer = duration
+	_active_timer = duration + float(_ability_mods.get("duration_bonus", 0.0))
 	hero.set_damage_reduction(damage_reduction_amount)
 	state_badge_changed.emit("FROST SHIELD ACTIVE (-65% DMG)", true)
 	_ensure_shield_vfx()

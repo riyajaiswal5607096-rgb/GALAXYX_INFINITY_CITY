@@ -14,22 +14,34 @@ signal state_badge_changed(text: String, active: bool)
 var hero: HeroCharacter = null
 var _cooldown_remaining: float = 0.0
 var _sfx_player: AudioStreamPlayer = null
+var _ability_mods: Dictionary = {"cooldown_mult": 1.0, "damage_mult": 1.0, "radius_bonus": 0.0, "duration_bonus": 0.0}
 
 
 func _ready() -> void:
 	if hero and hero.hero_profile:
 		ability_name = hero.hero_profile.ability_name
 		cooldown = hero.hero_profile.ability_cooldown
+		if ProgressionManager:
+			_ability_mods = ProgressionManager.get_hero_ability_modifiers(hero.hero_profile.hero_id, hero.is_pvp_match)
+			cooldown = maxf(0.5, cooldown * float(_ability_mods.get("cooldown_mult", 1.0)))
 	_setup_audio()
 	cooldown_changed.emit(0.0, cooldown)
 
 
 func _process(delta: float) -> void:
 	if _cooldown_remaining > 0.0:
-		_cooldown_remaining = maxf(0.0, _cooldown_remaining - delta)
+		var tick_mult := hero.get_cooldown_tick_multiplier() if hero and is_instance_valid(hero) else 1.0
+		_cooldown_remaining = maxf(0.0, _cooldown_remaining - delta * tick_mult)
 		cooldown_changed.emit(_cooldown_remaining, cooldown)
 		if hero:
 			hero.ability_cooldown_updated.emit(_cooldown_remaining, cooldown, ability_name)
+
+
+func reset_cooldown() -> void:
+	_cooldown_remaining = 0.0
+	cooldown_changed.emit(0.0, cooldown)
+	if hero:
+		hero.ability_cooldown_updated.emit(0.0, cooldown, ability_name)
 
 
 func _setup_audio() -> void:

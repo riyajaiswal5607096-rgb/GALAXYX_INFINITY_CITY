@@ -200,30 +200,39 @@ func try_fire() -> bool:
 	var aim_data := _compute_aim_hit(prof)
 	var muzzle_pos := _muzzle_point.global_position if (_muzzle_point and _muzzle_point.is_inside_tree()) else (hero.global_position + Vector3(0.0, 1.35, 0.0) + hero.get_facing_forward() * 0.6)
 	var target_point: Vector3 = aim_data["point"]
+	var beam_col: Color = _get_active_beam_color(prof)
+	var base_dmg: int = prof.damage
+	var dmg_amt: int = maxi(1, int(round(float(base_dmg) * hero.get_damage_multiplier())))
 
-	_trigger_muzzle_flash(prof.beam_color)
+	_trigger_muzzle_flash(beam_col)
 	_play_stream(prof.sfx_path, -6.0)
 
 	if prof.is_projectile:
-		_fire_projectile(prof, muzzle_pos, target_point)
+		_fire_projectile(prof, muzzle_pos, target_point, dmg_amt, beam_col)
 	else:
-		_spawn_beam_tracer(muzzle_pos, target_point, prof.beam_color)
+		_spawn_beam_tracer(muzzle_pos, target_point, beam_col)
 		var collider: Node = aim_data["collider"]
 		if collider and collider.has_method("take_damage"):
+			if collider is EnemyBase:
+				var e_node := collider as EnemyBase
+				var hit_rel_y: float = target_point.y - e_node.global_position.y
+				var is_prec := prof.weapon_id == "precision_railgun" or hit_rel_y >= (0.15 if e_node.is_flying else 1.28)
+				if is_prec:
+					e_node.mark_precision_hit()
 			var hp_raw: Variant = collider.get("current_hp")
 			if hp_raw == null:
 				hp_raw = collider.get("current_health")
 			var hp_before: int = int(hp_raw) if hp_raw != null else -1
-			collider.call("take_damage", prof.damage, prof.display_name)
+			collider.call("take_damage", dmg_amt, prof.display_name)
 			var hp_after_raw: Variant = collider.get("current_hp")
 			if hp_after_raw == null:
 				hp_after_raw = collider.get("current_health")
 			var hp_after: int = int(hp_after_raw) if hp_after_raw != null else -1
 			var killed := (hp_before > 0 and hp_after == 0)
-			hit_confirmed.emit(prof.damage, killed)
+			hit_confirmed.emit(dmg_amt, killed)
 			if _hit_player and DisplayServer.get_name() != "headless":
 				_hit_player.play()
-		_spawn_impact_sparks(target_point, prof.beam_color)
+		_spawn_impact_sparks(target_point, beam_col)
 
 	weapon_fired.emit(prof)
 	ammo_changed.emit(get_current_ammo(), prof.mag_size, false)
@@ -274,7 +283,7 @@ func _compute_aim_hit(prof: WeaponProfile) -> Dictionary:
 	return {"point": end_pos, "collider": null}
 
 
-func _fire_projectile(prof: WeaponProfile, muzzle_pos: Vector3, target_point: Vector3) -> void:
+func _fire_projectile(prof: WeaponProfile, muzzle_pos: Vector3, target_point: Vector3, dmg_override: int = -1, color_override: Color = Color(-1, 0, 0, 0)) -> void:
 	var world := hero.get_parent()
 	if not world:
 		return
@@ -287,9 +296,9 @@ func _fire_projectile(prof: WeaponProfile, muzzle_pos: Vector3, target_point: Ve
 	proj.shooter_enemy_group = hero.enemy_hero_group
 	proj.direction = dir
 	proj.speed = prof.projectile_speed
-	proj.damage = prof.damage
+	proj.damage = dmg_override if dmg_override > 0 else prof.damage
 	proj.splash_radius = prof.splash_radius
-	proj.beam_color = prof.beam_color
+	proj.beam_color = color_override if color_override.r >= 0.0 else _get_active_beam_color(prof)
 	proj.weapon_name = prof.display_name
 	if world is Node3D:
 		proj.position = (world as Node3D).to_local(muzzle_pos)
@@ -360,20 +369,42 @@ func _build_weapon_mount() -> void:
 	_weapon_mount.add_child(_muzzle_flash)
 
 
+func _get_active_skin(prof: WeaponProfile) -> Dictionary:
+	if not prof or not hero or hero.is_pvp_match or not ProgressionManager:
+		return {}
+	return ProgressionManager.get_equipped_weapon_skin(prof.weapon_id)
+
+
+func _get_active_beam_color(prof: WeaponProfile) -> Color:
+	var sk := _get_active_skin(prof)
+	if not sk.is_empty() and sk.has("beam_color"):
+		return sk["beam_color"] as Color
+	return prof.beam_color
+
+
 func _refresh_weapon_visual() -> void:
 	var prof := get_current_weapon()
 	if not prof or not _body_mesh:
 		return
+	var sk := _get_active_skin(prof)
+	var body_col: Color = sk.get("body_color", prof.body_color) if not sk.is_empty() else prof.body_color
+	var barrel_col: Color = sk.get("barrel_color", body_col) if not sk.is_empty() else body_col
+	var beam_col: Color = sk.get("beam_color", prof.beam_color) if not sk.is_empty() else prof.beam_color
+
 	var bmat := StandardMaterial3D.new()
-	bmat.albedo_color = prof.body_color
+	bmat.albedo_color = body_col
 	bmat.metallic = 0.72
 	bmat.roughness = 0.32
 	_body_mesh.material_override = bmat
 
 	if _barrel_mesh:
+		var bar_mat := StandardMaterial3D.new()
+		bar_mat.albedo_color = barrel_col
+		bar_mat.metallic = 0.80
+		bar_mat.roughness = 0.25
 		(_barrel_mesh.mesh as CylinderMesh).height = prof.barrel_length
 		_barrel_mesh.position.z = -0.18 - prof.barrel_length * 0.5
-		_barrel_mesh.material_override = bmat
+		_barrel_mesh.material_override = bar_mat
 	if _muzzle_point:
 		_muzzle_point.position.z = -0.20 - prof.barrel_length
 	if _muzzle_flash:
@@ -381,9 +412,9 @@ func _refresh_weapon_visual() -> void:
 
 	if _accent_mesh:
 		var amat := StandardMaterial3D.new()
-		amat.albedo_color = prof.beam_color
+		amat.albedo_color = beam_col
 		amat.emission_enabled = true
-		amat.emission = prof.beam_color
+		amat.emission = beam_col
 		amat.emission_energy_multiplier = 2.4
 		_accent_mesh.material_override = amat
 

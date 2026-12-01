@@ -126,11 +126,19 @@ func _spawn_hero() -> void:
 	h.position = hero_spawn.global_position if hero_spawn else Vector3(0.0, 0.14, 12.0)
 	add_child(h)
 	h.apply_customization(int(loadout.get("variant_idx", 0)), int(loadout.get("preset_idx", 0)))
+	if ProgressionManager:
+		var eq_suit := ProgressionManager.get_equipped_suit(prof.hero_id)
+		if int(loadout.get("variant_idx", 0)) == int(eq_suit.get("variant_idx", 0)):
+			h.apply_suit_dict(eq_suit, int(loadout.get("preset_idx", 0)))
 	hero = h
 
 	hero.health_changed.connect(_on_hero_health_changed)
 	hero.ability_cooldown_updated.connect(_on_ability_cooldown_updated)
 	hero.died.connect(_on_hero_died)
+	hero.powerups_updated.connect(func(summary: String, _map: Dictionary):
+		if not summary.is_empty():
+			_show_banner(summary, 1.8)
+	)
 	if hero.weapon_manager:
 		hero.weapon_manager.weapon_changed.connect(_on_weapon_changed)
 		hero.weapon_manager.ammo_changed.connect(_on_ammo_changed)
@@ -167,8 +175,26 @@ func _start_next_wave() -> void:
 			_spawn_enemy_unit(unit_type, pad + jitter, i)
 
 	_show_banner("WAVE %d INCOMING! (%d HOSTILES)" % [current_wave, enemies_remaining], 2.4)
+	_spawn_wave_powerups()
 	_refresh_top_hud()
 	wave_started.emit(current_wave, enemies_remaining)
+
+
+func _spawn_wave_powerups() -> void:
+	for c in enemy_container.get_children():
+		if c is PowerUpPickup:
+			c.queue_free()
+	var left_pu := PowerUpPickup.new()
+	left_pu.powerup_type = PowerUpPickup.PowerUpType.HEALTH_RESTORE if (current_wave % 2 == 1) else PowerUpPickup.PowerUpType.TEMP_SHIELD
+	left_pu.lifetime_sec = 0.0
+	left_pu.position = Vector3(-15.0, 0.14, 0.0)
+	enemy_container.add_child(left_pu)
+
+	var right_pu := PowerUpPickup.new()
+	right_pu.powerup_type = PowerUpPickup.PowerUpType.DAMAGE_BOOST if (current_wave % 2 == 1) else PowerUpPickup.PowerUpType.SPEED_BOOST
+	right_pu.lifetime_sec = 0.0
+	right_pu.position = Vector3(15.0, 0.14, 0.0)
+	enemy_container.add_child(right_pu)
 
 
 func _build_wave_composition(wave_num: int) -> Array[String]:
@@ -253,6 +279,8 @@ func _on_unit_defeated(points: int) -> void:
 	if enemies_remaining == 0:
 		score += 250 * current_wave
 		_show_banner("WAVE %d CLEARED! +%d BONUS" % [current_wave, 250 * current_wave], 2.2)
+		if ProgressionManager:
+			ProgressionManager.record_survival_wave_cleared(current_wave, score)
 		wave_cleared.emit(current_wave)
 		_wave_delay_timer = 2.4
 	_refresh_top_hud()
@@ -262,6 +290,8 @@ func _on_hero_died() -> void:
 	is_game_over = true
 	if boss_hud_panel:
 		boss_hud_panel.visible = false
+	if ProgressionManager:
+		ProgressionManager.record_survival_run_end(current_wave, score)
 	if final_stats_label:
 		final_stats_label.text = "WAVES REACHED: %d\nFINAL SCORE: %d\nTIME SURVIVED: %s" % [current_wave, score, _format_time(elapsed_time)]
 	if game_over_overlay:

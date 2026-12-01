@@ -58,6 +58,8 @@ var _shield_bar_fill: MeshInstance3D = null
 var _shield_bubble: MeshInstance3D = null
 var _body_meshes: Array[MeshInstance3D] = []
 var _flash_timer: float = 0.0
+var _last_hit_precision: bool = false
+var _awarded_kill: bool = false
 var _sfx_player: AudioStreamPlayer3D = null
 
 
@@ -198,13 +200,19 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 
+func mark_precision_hit() -> void:
+	_last_hit_precision = true
+
+
 func take_damage(raw_amount: int, source: String = "Attack") -> void:
 	if ai_state == AIState.DEATH or current_hp <= 0:
 		return
 
 	var dmg := raw_amount
+	if _last_hit_precision and current_hp > 0:
+		dmg = maxi(1, int(round(float(dmg) * 1.2)))
 	if _defense_timer > 0.0:
-		dmg = maxi(1, int(round(float(raw_amount) * 0.35)))
+		dmg = maxi(1, int(round(float(dmg) * 0.35)))
 
 	if current_shield > 0:
 		var absorbed := mini(current_shield, dmg)
@@ -228,11 +236,13 @@ func take_damage(raw_amount: int, source: String = "Attack") -> void:
 
 	if current_hp == 0:
 		_die()
-	elif ai_state == AIState.IDLE or ai_state == AIState.PATROL or ai_state == AIState.RETURN_TO_PATROL:
-		if _player_ref and not _player_ref.is_cloaked:
-			_last_known_player_pos = _player_ref.global_position
-		ai_state = AIState.TAKE_DAMAGE
-		_hurt_timer = 0.18
+	else:
+		_last_hit_precision = false
+		if ai_state == AIState.IDLE or ai_state == AIState.PATROL or ai_state == AIState.RETURN_TO_PATROL:
+			if _player_ref and not _player_ref.is_cloaked:
+				_last_known_player_pos = _player_ref.global_position
+			ai_state = AIState.TAKE_DAMAGE
+			_hurt_timer = 0.18
 
 
 func _perform_attack() -> void:
@@ -272,8 +282,25 @@ func _die() -> void:
 	remove_from_group("enemies")
 	remove_from_group("damageable_targets")
 	_spawn_death_explosion()
+	if not _awarded_kill:
+		_awarded_kill = true
+		if ProgressionManager:
+			ProgressionManager.record_enemy_kill(enemy_id, _last_hit_precision)
+		_try_drop_powerup()
 	defeated.emit(self)
 	queue_free()
+
+
+func _try_drop_powerup() -> void:
+	if randf() > 0.28:
+		return
+	var parent := get_parent()
+	if not parent or parent.is_queued_for_deletion():
+		return
+	var pu := PowerUpPickup.new()
+	pu.powerup_type = randi() % 5
+	pu.position = Vector3(position.x, 0.14, position.z)
+	parent.add_child(pu)
 
 
 func _steer_toward(target: Vector3, spd: float, delta: float) -> void:

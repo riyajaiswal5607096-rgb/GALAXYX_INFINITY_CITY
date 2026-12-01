@@ -78,6 +78,7 @@ var story_overlay: StoryOverlay = null
 
 var _spawned_once: bool = false
 var _toast_timer: float = 0.0
+var _landmark_timer: float = 0.0
 var _connected_boss: VoidColossus = null
 var _active_mode: int = GameModeConfig.Mode.FREE_ROAM
 var _active_mission_idx: int = 0
@@ -100,6 +101,7 @@ func _ready() -> void:
 
 	_spawn_selected_hero(spawn_pos)
 	_setup_city_life()
+	_spawn_world_powerups()
 	_setup_story_overlay()
 	_setup_combat_and_missions()
 	_connect_ui_buttons()
@@ -159,6 +161,28 @@ func _process(delta: float) -> void:
 		_toast_timer -= delta
 		if _toast_timer <= 0.0 and toast_banner:
 			toast_banner.visible = false
+	_landmark_timer += delta
+	if _landmark_timer >= 0.45 and hero and is_instance_valid(hero) and ProgressionManager:
+		_landmark_timer = 0.0
+		var hp := hero.global_position
+		for lm in ProgressionCatalog.EXPLORER_LANDMARKS:
+			var lpos := lm["pos"] as Vector3
+			if Vector2(hp.x - lpos.x, hp.z - lpos.z).length() <= 18.0:
+				ProgressionManager.discover_landmark(String(lm["id"]), String(lm["name"]))
+
+
+func _spawn_world_powerups() -> void:
+	var spots := [
+		{"type": PowerUpPickup.PowerUpType.HEALTH_RESTORE, "pos": Vector3(-12.0, 0.14, 12.0)},
+		{"type": PowerUpPickup.PowerUpType.DAMAGE_BOOST, "pos": Vector3(50.0, 0.14, -14.0)},
+		{"type": PowerUpPickup.PowerUpType.ENERGY_BOOST, "pos": Vector3(186.0, 0.14, 10.0)},
+	]
+	for sp in spots:
+		var pu := PowerUpPickup.new()
+		pu.powerup_type = int(sp["type"])
+		pu.lifetime_sec = 0.0
+		pu.position = sp["pos"] as Vector3
+		add_child(pu)
 
 
 func _setup_city_life() -> void:
@@ -530,6 +554,10 @@ func _spawn_selected_hero(spawn_pos: Vector3) -> void:
 	spawned.position = spawn_pos
 	add_child(spawned)
 	spawned.apply_customization(int(loadout.get("variant_idx", 0)), int(loadout.get("preset_idx", 0)))
+	if ProgressionManager:
+		var eq_suit := ProgressionManager.get_equipped_suit(profile.hero_id)
+		if int(loadout.get("variant_idx", 0)) == int(eq_suit.get("variant_idx", 0)):
+			spawned.apply_suit_dict(eq_suit, int(loadout.get("preset_idx", 0)))
 	hero = spawned
 
 	hero.mouse_capture_changed.connect(_on_mouse_capture_changed)
@@ -537,6 +565,15 @@ func _spawn_selected_hero(spawn_pos: Vector3) -> void:
 	hero.ability_cooldown_updated.connect(_on_ability_cooldown_updated)
 	hero.died.connect(_on_hero_died)
 	hero.respawned.connect(_on_hero_respawned)
+	hero.powerups_updated.connect(func(summary: String, _map: Dictionary):
+		if hud_status_badge and not hero.is_dead:
+			if summary.is_empty():
+				if not hero.is_cloaked and hero.damage_reduction <= 0.01:
+					hud_status_badge.visible = false
+			else:
+				hud_status_badge.text = summary
+				hud_status_badge.visible = true
+	)
 
 	var ab := hero.get_node_or_null("HeroAbility") as HeroAbility
 	if ab:

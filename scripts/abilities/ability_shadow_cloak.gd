@@ -32,7 +32,7 @@ func is_cloak_active() -> bool:
 
 
 func _execute() -> void:
-	_active_timer = duration
+	_active_timer = duration + float(_ability_mods.get("duration_bonus", 0.0))
 	hero.set_stealth_cloak(true, cloak_alpha)
 	state_badge_changed.emit("SHADOW CLOAK ACTIVE (STEALTH)", true)
 	_spawn_shadow_mist()

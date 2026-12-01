@@ -16,6 +16,10 @@ run/main_scene="res://scenes/ui/mode_select.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
 
+[autoload]
+
+ProgressionManager="*res://scripts/progression/progression_manager.gd"
+
 [display]
 
 window/size/viewport_width=1280

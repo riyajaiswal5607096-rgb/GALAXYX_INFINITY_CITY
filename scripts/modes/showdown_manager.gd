@@ -161,6 +161,7 @@ func _spawn_duelist(p_idx: int, hero_id: String, pos: Vector3, yaw: float) -> vo
 
 	h.name = "HeroP%d" % p_idx
 	h.player_index = p_idx
+	h.is_pvp_match = true
 	h.external_input_only = true
 	h.position = pos
 
@@ -275,6 +276,10 @@ func _resolve_timeout() -> void:
 
 func _finish_match(winner: int, title: String) -> void:
 	match_over = true
+	if ProgressionManager:
+		var p1_id := hero_p1.hero_profile.hero_id if hero_p1 and hero_p1.hero_profile else "hero_nova"
+		var p2_id := hero_p2.hero_profile.hero_id if hero_p2 and hero_p2.hero_profile else "volt_striker"
+		ProgressionManager.record_showdown_match(winner, p1_score, p2_score, p1_id, p2_id)
 	if victory_title:
 		victory_title.text = title
 	if victory_stats:

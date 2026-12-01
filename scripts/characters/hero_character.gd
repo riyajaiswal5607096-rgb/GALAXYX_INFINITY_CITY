@@ -10,6 +10,7 @@ signal health_changed(current: int, maximum: int)
 signal ability_cooldown_updated(remaining: float, total: float, ability_name: String)
 signal died()
 signal respawned()
+signal powerups_updated(summary_text: String, active_map: Dictionary)
 
 @export var hero_profile: HeroProfile
 
@@ -36,6 +37,7 @@ signal respawned()
 @export var pvp_target_mask: int = 1 | 4
 @export var enemy_hero_group: String = ""
 @export var external_input_only: bool = false
+@export var is_pvp_match: bool = false
 
 @onready var visual_root: Node3D = $VisualRoot
 @onready var hero_model: Node3D = $VisualRoot/HeroModel
@@ -70,6 +72,8 @@ var _variant_index: int = 0
 var _preset_index: int = 0
 var _ability_node: Node = null
 var _sens_multiplier: float = 1.0
+var _active_powerups: Dictionary = {}
+var _powerup_halo: MeshInstance3D = null
 
 
 func _ready() -> void:
@@ -151,6 +155,7 @@ func _physics_process(delta: float) -> void:
 	if global_position.y < -15.0:
 		global_position = _spawn_position + Vector3(0.0, 1.0, 0.0)
 		velocity = Vector3.ZERO
+	_update_powerups(delta)
 	_update_skeletal_animation(delta)
 	_update_camera_fov(delta)
 	_was_on_floor = is_on_floor()
@@ -181,6 +186,14 @@ func _cache_base_materials() -> void:
 func apply_customization(variant_idx: int, preset_idx: int) -> void:
 	_variant_index = variant_idx
 	_preset_index = preset_idx
+	var variant: Dictionary = {}
+	if hero_profile and not hero_profile.suit_variants.is_empty():
+		var clamped_idx: int = clampi(variant_idx, 0, hero_profile.suit_variants.size() - 1)
+		variant = hero_profile.suit_variants[clamped_idx]
+	apply_suit_dict(variant, preset_idx)
+
+
+func apply_suit_dict(variant: Dictionary, preset_idx: int = 0) -> void:
 	if not hero_mesh or _base_surface_materials.is_empty():
 		return
 
@@ -189,15 +202,11 @@ func apply_customization(variant_idx: int, preset_idx: int) -> void:
 		if _base_surface_materials[i]:
 			hero_mesh.set_surface_override_material(i, _base_surface_materials[i].duplicate())
 
-	var variant: Dictionary = {}
-	if hero_profile and not hero_profile.suit_variants.is_empty():
-		var clamped_idx: int = clampi(variant_idx, 0, hero_profile.suit_variants.size() - 1)
-		variant = hero_profile.suit_variants[clamped_idx]
-
 	var suit_tint: Color = variant.get("suit_tint", Color.WHITE)
 	var armor_tint: Color = variant.get("armor_tint", Color.WHITE)
 	var accent_tint: Color = variant.get("accent_tint", hero_profile.accent_color if hero_profile else Color.CYAN)
 	var secondary_tint: Color = variant.get("secondary_tint", hero_profile.secondary_color if hero_profile else Color.MAGENTA)
+	var eff_preset: int = int(variant.get("preset_idx", preset_idx))
 
 	# Surface 4: Boots, 5: Suit, 6: Armor, 7: Gloves, 8: Primary Accent, 9: Secondary Accent
 	for surf_idx in [4, 5, 6, 7]:
@@ -205,7 +214,7 @@ func apply_customization(variant_idx: int, preset_idx: int) -> void:
 		if mat:
 			var tint := armor_tint if surf_idx == 6 else suit_tint
 			mat.albedo_color = mat.albedo_color * tint
-			if preset_idx == 1 and surf_idx == 6:
+			if eff_preset == 1 and surf_idx == 6:
 				# Recon Suit preset: darker matte tactical finish
 				mat.metallic = maxf(0.15, mat.metallic * 0.45)
 				mat.roughness = minf(0.85, mat.roughness + 0.22)
@@ -214,14 +223,14 @@ func apply_customization(variant_idx: int, preset_idx: int) -> void:
 	if mat_pri:
 		mat_pri.albedo_color = accent_tint
 		mat_pri.emission = accent_tint
-		if preset_idx == 1:
+		if eff_preset == 1:
 			mat_pri.emission_energy_multiplier *= 0.65
 
 	var mat_sec := hero_mesh.get_surface_override_material(9) as StandardMaterial3D
 	if mat_sec:
 		mat_sec.albedo_color = secondary_tint
 		mat_sec.emission = secondary_tint
-		if preset_idx == 1:
+		if eff_preset == 1:
 			mat_sec.emission_energy_multiplier *= 0.65
 
 
@@ -251,12 +260,105 @@ func set_damage_reduction(amount: float) -> void:
 func take_damage(raw_amount: int, _source: String = "") -> int:
 	if is_dead:
 		return 0
-	var final_dmg: int = maxi(1, int(round(float(raw_amount) * (1.0 - damage_reduction))))
+	var shield_red := 0.40 if _active_powerups.has(PowerUpPickup.PowerUpType.TEMP_SHIELD) else 0.0
+	var effective_red := maxf(damage_reduction, shield_red)
+	var final_dmg: int = maxi(1, int(round(float(raw_amount) * (1.0 - effective_red))))
 	current_health = maxi(0, current_health - final_dmg)
 	health_changed.emit(current_health, max_health)
 	if current_health == 0 and not is_dead:
 		_trigger_death()
 	return final_dmg
+
+
+func apply_powerup(ptype: int, duration: float = 10.0) -> void:
+	if is_dead:
+		return
+	if ptype == PowerUpPickup.PowerUpType.HEALTH_RESTORE:
+		current_health = mini(max_health, current_health + 35)
+		health_changed.emit(current_health, max_health)
+		powerups_updated.emit(get_powerups_summary(), _active_powerups)
+		return
+	if ptype == PowerUpPickup.PowerUpType.ENERGY_BOOST and _ability_node and _ability_node.has_method("reset_cooldown"):
+		_ability_node.call("reset_cooldown")
+	# Non-stacking: refresh duration cap cleanly instead of stacking effects
+	_active_powerups[ptype] = clampf(duration, 1.0, 12.0)
+	_refresh_powerup_halo()
+	powerups_updated.emit(get_powerups_summary(), _active_powerups)
+
+
+func get_damage_multiplier() -> float:
+	return 1.35 if _active_powerups.has(PowerUpPickup.PowerUpType.DAMAGE_BOOST) else 1.0
+
+
+func get_speed_multiplier() -> float:
+	return 1.30 if _active_powerups.has(PowerUpPickup.PowerUpType.SPEED_BOOST) else 1.0
+
+
+func get_cooldown_tick_multiplier() -> float:
+	return 1.35 if _active_powerups.has(PowerUpPickup.PowerUpType.ENERGY_BOOST) else 1.0
+
+
+func get_powerups_summary() -> String:
+	var parts: Array[String] = []
+	if _active_powerups.has(PowerUpPickup.PowerUpType.DAMAGE_BOOST):
+		parts.append("DMG +35%% %.1fs" % float(_active_powerups[PowerUpPickup.PowerUpType.DAMAGE_BOOST]))
+	if _active_powerups.has(PowerUpPickup.PowerUpType.TEMP_SHIELD):
+		parts.append("SHIELD -40%% %.1fs" % float(_active_powerups[PowerUpPickup.PowerUpType.TEMP_SHIELD]))
+	if _active_powerups.has(PowerUpPickup.PowerUpType.SPEED_BOOST):
+		parts.append("SPEED +30%% %.1fs" % float(_active_powerups[PowerUpPickup.PowerUpType.SPEED_BOOST]))
+	if _active_powerups.has(PowerUpPickup.PowerUpType.ENERGY_BOOST):
+		parts.append("ENERGY %.1fs" % float(_active_powerups[PowerUpPickup.PowerUpType.ENERGY_BOOST]))
+	return " | ".join(parts)
+
+
+func _update_powerups(delta: float) -> void:
+	if _active_powerups.is_empty():
+		return
+	var expired: Array[int] = []
+	for k in _active_powerups.keys():
+		var rem: float = float(_active_powerups[k]) - delta
+		if rem <= 0.0:
+			expired.append(int(k))
+		else:
+			_active_powerups[k] = rem
+	for ek in expired:
+		_active_powerups.erase(ek)
+	_refresh_powerup_halo()
+	powerups_updated.emit(get_powerups_summary(), _active_powerups)
+
+
+func _refresh_powerup_halo() -> void:
+	if _active_powerups.is_empty():
+		if _powerup_halo:
+			_powerup_halo.visible = false
+		return
+	if not _powerup_halo:
+		_powerup_halo = MeshInstance3D.new()
+		_powerup_halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var tm := TorusMesh.new()
+		tm.inner_radius = 0.56
+		tm.outer_radius = 0.64
+		tm.rings = 16
+		tm.ring_segments = 6
+		var mat := StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.albedo_color = Color(0.25, 0.95, 1.0, 0.78)
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		tm.material = mat
+		_powerup_halo.mesh = tm
+		_powerup_halo.position = Vector3(0.0, 0.08, 0.0)
+		add_child(_powerup_halo)
+	_powerup_halo.visible = true
+	var col := Color(0.25, 0.95, 1.0, 0.78)
+	if _active_powerups.has(PowerUpPickup.PowerUpType.DAMAGE_BOOST):
+		col = Color(1.0, 0.68, 0.18, 0.82)
+	elif _active_powerups.has(PowerUpPickup.PowerUpType.TEMP_SHIELD):
+		col = Color(0.32, 0.62, 1.0, 0.82)
+	elif _active_powerups.has(PowerUpPickup.PowerUpType.SPEED_BOOST):
+		col = Color(1.0, 0.28, 0.78, 0.82)
+	var m := (_powerup_halo.mesh as TorusMesh).material as StandardMaterial3D
+	if m:
+		m.albedo_color = col
 
 
 func _trigger_death() -> void:
@@ -275,6 +377,9 @@ func respawn_at(pos: Vector3) -> void:
 	is_dead = false
 	is_aiming = false
 	damage_reduction = 0.0
+	_active_powerups.clear()
+	_refresh_powerup_halo()
+	powerups_updated.emit("", _active_powerups)
 	if is_cloaked:
 		set_stealth_cloak(false)
 	current_health = max_health
@@ -376,7 +481,8 @@ func handle_movement(delta: float) -> void:
 	var move_dir := _get_camera_relative_direction(input_vec)
 	_is_sprinting = sprint_pressed and move_dir.length_squared() > 0.01
 
-	var target_speed := sprint_speed if _is_sprinting else walk_speed
+	var spd_mult := get_speed_multiplier()
+	var target_speed := (sprint_speed if _is_sprinting else walk_speed) * spd_mult
 	var target_vel := Vector2(move_dir.x, move_dir.z) * target_speed
 	var current_vel := Vector2(velocity.x, velocity.z)
 	var accel := ground_acceleration if is_on_floor() else air_acceleration

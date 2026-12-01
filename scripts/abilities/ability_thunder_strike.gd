@@ -18,6 +18,8 @@ func _execute() -> void:
 	if not world:
 		return
 
+	var eff_radius: float = strike_radius + float(_ability_mods.get("radius_bonus", 0.0))
+	var eff_damage: int = maxi(1, int(round(float(strike_damage) * float(_ability_mods.get("damage_mult", 1.0)) * hero.get_damage_multiplier())))
 	var center := hero.global_position + Vector3(0.0, 0.9, 0.0)
 	var hit_positions: Array[Vector3] = []
 
@@ -30,9 +32,9 @@ func _execute() -> void:
 		if not is_instance_valid(target) or target == hero or not (target is Node3D):
 			continue
 		var tnode := target as Node3D
-		if tnode.global_position.distance_to(hero.global_position) <= strike_radius:
+		if tnode.global_position.distance_to(hero.global_position) <= eff_radius:
 			if tnode.has_method("take_damage"):
-				tnode.call("take_damage", strike_damage, "Thunder Strike")
+				tnode.call("take_damage", eff_damage, "Thunder Strike")
 			hit_positions.append(tnode.global_position + Vector3(0.0, 1.0, 0.0))
 
 	_spawn_lightning_vfx(world, center, hit_positions)

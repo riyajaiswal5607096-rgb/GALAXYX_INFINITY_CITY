@@ -22,7 +22,8 @@ func _execute() -> void:
 	var proj := EnergyBlastProjectile.new()
 	proj.shooter = hero
 	proj.target_mask = hero.pvp_target_mask
-	proj.damage = projectile_damage
+	var mod_dmg := float(_ability_mods.get("damage_mult", 1.0)) * hero.get_damage_multiplier()
+	proj.damage = maxi(1, int(round(float(projectile_damage) * mod_dmg)))
 	proj.speed = projectile_speed
 	proj.direction = forward
 	if world is Node3D:
