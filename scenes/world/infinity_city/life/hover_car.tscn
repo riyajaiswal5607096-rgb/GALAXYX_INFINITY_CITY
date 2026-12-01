@@ -1,0 +1,74 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Material" path="res://assets/materials/city/mat_building_cladding.tres" id="1_body"]
+[ext_resource type="Material" path="res://assets/materials/city/mat_neon_cyan.tres" id="2_cyan"]
+[ext_resource type="Material" path="res://assets/materials/city/mat_neon_magenta.tres" id="3_magenta"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_canopy"]
+albedo_color = Color(0.08, 0.16, 0.28, 1)
+metallic = 0.85
+roughness = 0.15
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_headlight"]
+albedo_color = Color(0.85, 0.98, 1, 1)
+emission_enabled = true
+emission = Color(0.75, 0.95, 1, 1)
+emission_energy_multiplier = 2.6
+
+[sub_resource type="BoxMesh" id="BoxMesh_hull"]
+material = ExtResource("1_body")
+size = Vector3(1.85, 0.58, 4.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_canopy"]
+material = SubResource("StandardMaterial3D_canopy")
+size = Vector3(1.45, 0.44, 2.05)
+
+[sub_resource type="BoxMesh" id="BoxMesh_headlight"]
+material = SubResource("StandardMaterial3D_headlight")
+size = Vector3(1.5, 0.12, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_taillight"]
+material = ExtResource("3_magenta")
+size = Vector3(1.55, 0.12, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_thruster"]
+material = ExtResource("2_cyan")
+size = Vector3(0.45, 0.08, 0.85)
+
+[node name="HoverCar" type="Node3D"]
+
+[node name="HullMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+cast_shadow = 0
+visibility_range_end = 155.0
+mesh = SubResource("BoxMesh_hull")
+
+[node name="CanopyMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0.15)
+cast_shadow = 0
+visibility_range_end = 155.0
+mesh = SubResource("BoxMesh_canopy")
+
+[node name="HeadlightBar" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, -2.06)
+cast_shadow = 0
+visibility_range_end = 175.0
+mesh = SubResource("BoxMesh_headlight")
+
+[node name="TaillightBar" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.38, 2.06)
+cast_shadow = 0
+visibility_range_end = 175.0
+mesh = SubResource("BoxMesh_taillight")
+
+[node name="ThrusterL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0.08, 0)
+cast_shadow = 0
+visibility_range_end = 135.0
+mesh = SubResource("BoxMesh_thruster")
+
+[node name="ThrusterR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 0.08, 0)
+cast_shadow = 0
+visibility_range_end = 135.0
+mesh = SubResource("BoxMesh_thruster")
