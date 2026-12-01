@@ -12,6 +12,8 @@ const LANDMARKS := [
 	{"id": "M", "name": "Neon Market", "pos": Vector3(50.0, 0.0, 0.0), "color": Color(1.0, 0.72, 0.25, 1.0)},
 	{"id": "S", "name": "Spawn", "pos": Vector3(0.0, 0.0, 12.5), "color": Color(0.85, 0.92, 1.0, 0.9)},
 	{"id": "B", "name": "Void Arena", "pos": Vector3(0.0, 0.0, -100.0), "color": Color(0.88, 0.25, 1.0, 1.0)},
+	{"id": "Q", "name": "Quantum Reactor", "pos": Vector3(200.0, 0.0, 0.0), "color": Color(1.0, 0.58, 0.16, 1.0)},
+	{"id": "R", "name": "Research Lab", "pos": Vector3(150.0, 0.0, -50.0), "color": Color(0.25, 0.85, 1.0, 1.0)},
 ]
 
 @export var radar_range_meters: float = 95.0
@@ -101,10 +103,10 @@ func _draw() -> void:
 	var p_pos := _player.global_position if (_player and is_instance_valid(_player)) else Vector3.ZERO
 	var max_r := minf(size.x, size.y) * 0.44
 
-	# City blocks
-	for bx in range(-2, 3):
+	# City blocks (Infinity Central District + Quantum Industrial Docks)
+	for bx in range(-2, 6):
 		for bz in range(-2, 3):
-			if abs(bx) == 2 and abs(bz) == 2:
+			if (abs(bx) == 2 and abs(bz) == 2) or (bx >= 3 and abs(bz) == 2):
 				continue
 			var b_center := Vector3(bx * 50.0, 0.0, bz * 50.0)
 			var rel := Vector2(b_center.x - p_pos.x, b_center.z - p_pos.z) * scale_px + center
@@ -113,7 +115,9 @@ func _draw() -> void:
 			var clipped := brect.intersection(r.grow(-3.0))
 			if clipped.size.x > 1.0 and clipped.size.y > 1.0:
 				var fill := Color(0.11, 0.24, 0.20, 0.72) if (bx == -1 and bz == 0) else (
-					Color(0.24, 0.10, 0.28, 0.72) if (bx == 0 and bz == -2) else Color(0.13, 0.19, 0.30, 0.68)
+					Color(0.24, 0.10, 0.28, 0.72) if (bx == 0 and bz == -2) else (
+						Color(0.26, 0.17, 0.10, 0.74) if bx >= 3 else Color(0.13, 0.19, 0.30, 0.68)
+					)
 				)
 				draw_rect(clipped, fill, true)
 				draw_rect(clipped, Color(0.2, 0.65, 0.85, 0.35), false, 1.0)

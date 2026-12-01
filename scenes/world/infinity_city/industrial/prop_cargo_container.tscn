@@ -1,0 +1,45 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Material" path="res://assets/materials/city/mat_cargo_teal.tres" id="1_teal"]
+[ext_resource type="Material" path="res://assets/materials/city/mat_cargo_rust.tres" id="2_rust"]
+[ext_resource type="Material" path="res://assets/materials/city/mat_industrial_amber.tres" id="3_amber"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cont"]
+size = Vector3(6.2, 2.8, 2.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_low"]
+material = ExtResource("1_teal")
+size = Vector3(6.2, 2.8, 2.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_top"]
+material = ExtResource("2_rust")
+size = Vector3(6.0, 2.6, 2.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lamp"]
+material = ExtResource("3_amber")
+size = Vector3(5.8, 0.14, 2.64)
+
+[node name="PropCargoContainer" type="StaticBody3D"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="LowCol" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+shape = SubResource("BoxShape3D_cont")
+
+[node name="LowMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+visibility_range_end = 155.0
+mesh = SubResource("BoxMesh_low")
+
+[node name="TopMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.996195, 0, 0.0871557, 0, 1, 0, -0.0871557, 0, 0.996195, 0, 4.1, 0)
+cast_shadow = 0
+visibility_range_end = 155.0
+mesh = SubResource("BoxMesh_top")
+
+[node name="AmberBand" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.65, 0)
+cast_shadow = 0
+visibility_range_end = 140.0
+mesh = SubResource("BoxMesh_lamp")

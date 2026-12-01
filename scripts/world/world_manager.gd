@@ -7,6 +7,7 @@ extends Node3D
 ## MissionManager objectives, Respawn lifecycle, and unified HUD.
 
 const CHARACTER_SELECT_PATH := "res://scenes/ui/character_select.tscn"
+const MODE_SELECT_PATH := "res://scenes/ui/mode_select.tscn"
 const BOSS_ARENA_SCENE_PATH := "res://scenes/combat/boss/boss_arena_zone.tscn"
 
 const ROAD_STRAIGHT_SCENE := preload("res://scenes/world/infinity_city/roads/road_straight.tscn")
@@ -25,6 +26,8 @@ const BLOCK_SCENES := {
 	Vector2i(-1, 1): {"scene": "res://scenes/world/infinity_city/districts/block_midtown_civic.tscn", "zone": "Southwest Civic Sector", "keep": true, "proxy_h": 26.0},
 	Vector2i(1, 1): {"scene": "res://scenes/world/infinity_city/districts/block_midtown_civic.tscn", "zone": "Southeast Midtown Arcade", "keep": true, "proxy_h": 26.0},
 	Vector2i(0, -2): {"scene": BOSS_ARENA_SCENE_PATH, "zone": "Void Containment Arena", "keep": false, "proxy_h": 12.0},
+	Vector2i(4, 0): {"scene": "res://scenes/world/infinity_city/districts/block_industrial_reactor.tscn", "zone": "Quantum Reactor Core", "keep": false, "proxy_h": 22.0},
+	Vector2i(3, -1): {"scene": "res://scenes/world/infinity_city/districts/block_industrial_research.tscn", "zone": "Alien Research Sector", "keep": false, "proxy_h": 18.0},
 }
 
 @onready var road_network: Node3D = $RoadNetwork
@@ -43,9 +46,11 @@ const BLOCK_SCENES := {
 
 @onready var hud_weapon_name: Label = %HudWeaponName
 @onready var hud_ammo_label: Label = %HudAmmoLabel
+@onready var mission_header: Label = %MissionHeader
 @onready var mission_list_box: VBoxContainer = %MissionListBox
 @onready var toast_banner: Label = %ToastBanner
 @onready var crosshair: Control = %Crosshair
+@onready var hud_layer: CanvasLayer = $HUD
 
 @onready var boss_hud_panel: PanelContainer = %BossHudPanel
 @onready var boss_hp_label: Label = %BossHpLabel
@@ -69,24 +74,33 @@ var traffic_manager: CityTrafficManager = null
 var pedestrian_manager: CityPedestrianManager = null
 var enemy_spawner: EnemySpawnManager = null
 var mission_manager: MissionManager = null
+var story_overlay: StoryOverlay = null
 
 var _spawned_once: bool = false
 var _toast_timer: float = 0.0
 var _connected_boss: VoidColossus = null
+var _active_mode: int = GameModeConfig.Mode.FREE_ROAM
+var _active_mission_idx: int = 0
 
 
 func _ready() -> void:
+	SettingsManager.apply_to_engine(get_tree())
+	_active_mode = GameModeConfig.get_active_mode()
+	_active_mission_idx = GameModeConfig.get_mission_idx()
+	_apply_quality_budgets()
+
 	_build_road_network()
 	_build_distant_skyline()
 	_setup_world_cells()
 
-	var spawn_pos := hero_spawn_point.global_position if hero_spawn_point else Vector3(0.0, 0.14, 12.5)
+	var spawn_pos := _get_initial_spawn_position()
 	streaming_manager.warmup_around(spawn_pos)
 	streaming_manager.active_zone_changed.connect(_on_active_zone_changed)
 	streaming_manager.cell_loaded.connect(_on_cell_loaded)
 
 	_spawn_selected_hero(spawn_pos)
 	_setup_city_life()
+	_setup_story_overlay()
 	_setup_combat_and_missions()
 	_connect_ui_buttons()
 	_try_bind_boss()
@@ -98,7 +112,40 @@ func _ready() -> void:
 			city_navigation.set_zone_text("Infinity Central District", "Central Plaza")
 			if mission_manager:
 				city_navigation.set_active_objectives(mission_manager.get_active_objectives())
-		print("GALAXYX: INFINITY CITY READY! Hero=", hero.hero_profile.display_name if hero.hero_profile else "Hero", " Pos=", hero.global_position)
+		print("GALAXYX: INFINITY CITY READY! Mode=", _active_mode, " Hero=", hero.hero_profile.display_name if hero.hero_profile else "Hero", " Pos=", hero.global_position)
+
+
+func _apply_quality_budgets() -> void:
+	var cfg := SettingsManager.load_settings()
+	var q: int = int(cfg.get("graphics_quality", 1))
+	if not streaming_manager:
+		return
+	match q:
+		0:
+			streaming_manager.full_load_radius = 75.0
+			streaming_manager.unload_radius = 105.0
+		2:
+			streaming_manager.full_load_radius = 110.0
+			streaming_manager.unload_radius = 142.0
+		_:
+			streaming_manager.full_load_radius = 90.0
+			streaming_manager.unload_radius = 122.0
+
+
+func _get_initial_spawn_position() -> Vector3:
+	if _active_mode == GameModeConfig.Mode.STORY_CAMPAIGN:
+		match _active_mission_idx:
+			1:
+				return Vector3(34.0, 0.14, 0.0)
+			2:
+				return Vector3(176.0, 0.14, 0.0)
+			3:
+				return Vector3(150.0, 0.14, -26.0)
+			4:
+				return Vector3(0.0, 0.14, -76.0)
+			5:
+				return Vector3(176.0, 0.14, 6.0)
+	return hero_spawn_point.global_position if hero_spawn_point else Vector3(0.0, 0.14, 12.5)
 
 
 func _process(delta: float) -> void:
@@ -109,15 +156,30 @@ func _process(delta: float) -> void:
 
 
 func _setup_city_life() -> void:
+	var cfg := SettingsManager.load_settings()
+	var q: int = int(cfg.get("graphics_quality", 1))
 	traffic_manager = CityTrafficManager.new()
 	traffic_manager.name = "CityTraffic"
+	traffic_manager.max_active_distance = 110.0 if q == 0 else (175.0 if q == 2 else 145.0)
 	add_child(traffic_manager)
 	traffic_manager.set_target(hero)
 
 	pedestrian_manager = CityPedestrianManager.new()
 	pedestrian_manager.name = "CityPedestrians"
+	pedestrian_manager.max_active_distance = 60.0 if q == 0 else (96.0 if q == 2 else 82.0)
 	add_child(pedestrian_manager)
 	pedestrian_manager.set_target(hero)
+
+
+func _setup_story_overlay() -> void:
+	if not hud_layer:
+		return
+	story_overlay = StoryOverlay.new()
+	story_overlay.name = "StoryOverlay"
+	hud_layer.add_child(story_overlay)
+	story_overlay.dismissed.connect(_on_story_overlay_dismissed)
+	story_overlay.next_mission_requested.connect(_on_next_campaign_mission_requested)
+	story_overlay.return_menu_requested.connect(_return_to_mode_select)
 
 
 func _setup_combat_and_missions() -> void:
@@ -132,17 +194,23 @@ func _setup_combat_and_missions() -> void:
 	mission_manager.objectives_updated.connect(_on_objectives_updated)
 	mission_manager.objective_completed.connect(_on_objective_completed)
 	mission_manager.all_objectives_completed.connect(_on_all_objectives_completed)
-	mission_manager.setup(self, enemy_spawner)
+	mission_manager.crystal_collected.connect(_on_crystal_collected)
+	mission_manager.campaign_mission_briefing.connect(_on_campaign_briefing)
+	mission_manager.campaign_mission_completed.connect(_on_campaign_mission_completed)
+
+	if _active_mode == GameModeConfig.Mode.STORY_CAMPAIGN:
+		mission_manager.setup_campaign_mission(_active_mission_idx, self, enemy_spawner)
+	else:
+		if mission_header:
+			mission_header.text = "ACTIVE DISTRICT OBJECTIVES"
+		mission_manager.setup(self, enemy_spawner)
 
 
 func _connect_ui_buttons() -> void:
 	if respawn_btn:
 		respawn_btn.pressed.connect(respawn_player)
 	if return_select_btn:
-		return_select_btn.pressed.connect(func():
-			Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
-			get_tree().change_scene_to_file(CHARACTER_SELECT_PATH)
-		)
+		return_select_btn.pressed.connect(_return_to_mode_select)
 
 
 func _on_cell_loaded(grid_coords: Vector2i, _zone_label: String) -> void:
@@ -187,6 +255,61 @@ func _on_boss_defeated() -> void:
 	if boss_hud_panel:
 		boss_hud_panel.visible = false
 	_show_toast("VICTORY! THE VOID COLOSSUS DEFEATED!", 4.5)
+	if mission_manager and mission_manager.is_campaign_mode:
+		mission_manager.on_boss_defeated_in_campaign()
+
+
+func _on_campaign_briefing(tag: String, title: String, dialogue: String) -> void:
+	if mission_header and mission_manager:
+		mission_header.text = "CRYSTALS: %d / 6  •  %s" % [mission_manager.crystals_count, title]
+	if story_overlay:
+		story_overlay.show_briefing(tag, title, dialogue)
+	if hero and DisplayServer.get_name() != "headless":
+		hero.set_mouse_captured(false)
+
+
+func _on_story_overlay_dismissed() -> void:
+	if hero and DisplayServer.get_name() != "headless":
+		hero.set_mouse_captured(true)
+
+
+func _on_crystal_collected(crystal_idx: int, total_collected: int) -> void:
+	if mission_header:
+		var mcfg: Dictionary = MissionManager.CAMPAIGN_DATA[mission_manager.current_mission_idx]
+		mission_header.text = "CRYSTALS: %d / 6  •  %s" % [total_collected, String(mcfg["title"])]
+	_show_toast("ENERGY CRYSTAL %d / 6 RECOVERED!" % crystal_idx, 3.8)
+
+
+func _on_campaign_mission_completed(mission_idx: int, title: String, summary: String, is_final: bool) -> void:
+	if story_overlay:
+		story_overlay.show_mission_complete(title, summary, is_final)
+	if hero:
+		hero.set_mouse_captured(false)
+	_active_mission_idx = mission_idx
+
+
+func _on_next_campaign_mission_requested() -> void:
+	if not mission_manager:
+		return
+	if mission_manager.current_mission_idx >= MissionManager.CAMPAIGN_DATA.size() - 1:
+		var loadout := HeroDatabase.load_loadout()
+		CampaignSave.start_new_game(
+			String(loadout.get("hero_id", "hero_nova")),
+			int(loadout.get("variant_idx", 0)),
+			int(loadout.get("preset_idx", 0))
+		)
+		GameModeConfig.set_active_mode(GameModeConfig.Mode.STORY_CAMPAIGN, 0)
+	else:
+		GameModeConfig.set_active_mode(GameModeConfig.Mode.STORY_CAMPAIGN, mission_manager.current_mission_idx + 1)
+	get_tree().reload_current_scene()
+
+
+func _return_to_mode_select() -> void:
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+	if ResourceLoader.exists(MODE_SELECT_PATH):
+		get_tree().change_scene_to_file(MODE_SELECT_PATH)
+	else:
+		get_tree().change_scene_to_file(CHARACTER_SELECT_PATH)
 
 
 func _build_road_network() -> void:
@@ -261,10 +384,41 @@ func _build_road_network() -> void:
 			var bar_ns := PROP_BARRIER_SCENE.instantiate()
 			bar_ns.position = Vector3(offset, 0.0, side * 131.6)
 			road_network.add_child(bar_ns)
-			var bar_ew := PROP_BARRIER_SCENE.instantiate()
-			bar_ew.position = Vector3(side * 131.6, 0.0, offset)
-			bar_ew.rotation.y = PI * 0.5
-			road_network.add_child(bar_ew)
+		var bar_w := PROP_BARRIER_SCENE.instantiate()
+		bar_w.position = Vector3(-131.6, 0.0, offset)
+		bar_w.rotation.y = PI * 0.5
+		road_network.add_child(bar_w)
+
+		var bar_e := PROP_BARRIER_SCENE.instantiate()
+		bar_e.position = Vector3(281.6, 0.0, offset)
+		bar_e.rotation.y = PI * 0.5
+		road_network.add_child(bar_e)
+
+	# Quantum Industrial Docks East Road Grid (X=125..275, Z=-75..+75)
+	var docks_roads_x := [175.0, 225.0, 275.0]
+	var docks_roads_z := [-75.0, -25.0, 25.0, 75.0]
+	for dx in docks_roads_x:
+		for dz in docks_roads_z:
+			var dj := ROAD_INTERSECTION_SCENE.instantiate()
+			dj.position = Vector3(dx, 0.0, dz)
+			road_network.add_child(dj)
+		for dbz in [-50.0, 0.0, 50.0]:
+			var d_ns := ROAD_STRAIGHT_SCENE.instantiate()
+			d_ns.position = Vector3(dx, 0.0, dbz)
+			road_network.add_child(d_ns)
+
+	for dz in docks_roads_z:
+		for dbx in [150.0, 200.0, 250.0]:
+			var d_ew := ROAD_STRAIGHT_SCENE.instantiate()
+			d_ew.position = Vector3(dbx, 0.0, dz)
+			d_ew.rotation.y = PI * 0.5
+			road_network.add_child(d_ew)
+
+	for dbx in [150.0, 200.0, 250.0]:
+		for side in [-1.0, 1.0]:
+			var d_bar := PROP_BARRIER_SCENE.instantiate()
+			d_bar.position = Vector3(dbx, 0.0, side * 81.6)
+			road_network.add_child(d_bar)
 
 
 func _build_distant_skyline() -> void:
@@ -306,16 +460,20 @@ func _build_distant_skyline() -> void:
 func _setup_world_cells() -> void:
 	if not streaming_manager:
 		return
-	for cx in range(-2, 3):
+	for cx in range(-2, 6):
 		for cz in range(-2, 3):
-			if abs(cx) == 2 and abs(cz) == 2:
-				continue
+			if cx <= 2:
+				if abs(cx) == 2 and abs(cz) == 2:
+					continue
+			else:
+				if abs(cz) > 1:
+					continue
 			var coords := Vector2i(cx, cz)
 			var cell := CityCell.new()
 			cell.name = "CityCell_%d_%d" % [cx, cz]
 			cell.grid_coords = coords
 			cell.position = Vector3(float(cx) * 50.0, 0.0, float(cz) * 50.0)
-			cell.district_name = "Infinity Central District"
+			cell.district_name = "Quantum Industrial Docks" if cx >= 3 else "Infinity Central District"
 
 			if BLOCK_SCENES.has(coords):
 				var cfg: Dictionary = BLOCK_SCENES[coords]
@@ -323,6 +481,11 @@ func _setup_world_cells() -> void:
 				cell.zone_label = String(cfg["zone"])
 				cell.keep_always_loaded = bool(cfg["keep"])
 				cell.proxy_height = float(cfg["proxy_h"])
+			elif cx >= 3:
+				cell.detail_scene_path = "res://scenes/world/infinity_city/districts/block_industrial_docks.tscn"
+				cell.zone_label = "East Quantum Docks"
+				cell.keep_always_loaded = false
+				cell.proxy_height = 14.0
 			else:
 				var use_a := ((cx + cz) & 1) == 0
 				cell.detail_scene_path = (
@@ -387,7 +550,7 @@ func _spawn_selected_hero(spawn_pos: Vector3) -> void:
 func respawn_player() -> void:
 	if not hero or not is_instance_valid(hero):
 		return
-	var spawn_pos := hero_spawn_point.global_position if hero_spawn_point else Vector3(0.0, 0.14, 12.5)
+	var spawn_pos := _get_initial_spawn_position()
 	hero.respawn_at(spawn_pos)
 	if death_overlay:
 		death_overlay.visible = false
@@ -475,7 +638,10 @@ func _on_objective_completed(obj: MissionObjective) -> void:
 
 
 func _on_all_objectives_completed() -> void:
-	_show_toast("ALL DISTRICT OBJECTIVES SECURED! CHALLENGE BOSS AT NORTH ARENA!", 4.5)
+	if mission_manager and mission_manager.is_campaign_mode:
+		_show_toast("STORY MISSION COMPLETE!", 3.5)
+	else:
+		_show_toast("ALL DISTRICT OBJECTIVES SECURED! CHALLENGE BOSS AT NORTH ARENA!", 4.5)
 
 
 func _show_toast(msg: String, duration: float = 2.8) -> void:

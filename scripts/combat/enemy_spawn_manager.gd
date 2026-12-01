@@ -10,7 +10,7 @@ const DRONE_SCENE := preload("res://scenes/combat/enemies/enemy_combat_drone.tsc
 const ROBOT_SCENE := preload("res://scenes/combat/enemies/enemy_assault_robot.tscn")
 const ELITE_SCENE := preload("res://scenes/combat/enemies/enemy_elite_guardian.tscn")
 
-@export var max_active_enemies: int = 10
+@export var max_active_enemies: int = 12
 @export var min_spawn_dist_from_player: float = 8.0
 @export var respawn_delay: float = 18.0
 
@@ -54,6 +54,13 @@ func _define_encounter_slots() -> void:
 		{"slot": "park_drone_1", "zone": "park", "cell": Vector2i(-1, 0), "type": "combat_drone", "pos": Vector3(-50.0, 2.0, -10.0)},
 		{"slot": "park_robot_1", "zone": "park", "cell": Vector2i(-1, 0), "type": "assault_robot", "pos": Vector3(-50.0, 0.14, 12.0)},
 		{"slot": "civic_robot_1", "zone": "civic", "cell": Vector2i(-1, 1), "type": "assault_robot", "pos": Vector3(-50.0, 0.14, 50.0)},
+		# Quantum Industrial Docks: Reactor Core (4,0), Research Facility (3,-1), Docks (3,0)
+		{"slot": "reactor_robot_1", "zone": "reactor", "cell": Vector2i(4, 0), "type": "assault_robot", "pos": Vector3(191.0, 0.14, 10.0)},
+		{"slot": "reactor_robot_2", "zone": "reactor", "cell": Vector2i(4, 0), "type": "assault_robot", "pos": Vector3(209.0, 0.14, 10.0)},
+		{"slot": "reactor_drone_1", "zone": "reactor", "cell": Vector2i(4, 0), "type": "combat_drone", "pos": Vector3(200.0, 2.1, -13.0)},
+		{"slot": "research_elite_1", "zone": "research", "cell": Vector2i(3, -1), "type": "elite_guardian", "pos": Vector3(145.0, 0.14, -40.0)},
+		{"slot": "research_elite_2", "zone": "research", "cell": Vector2i(3, -1), "type": "elite_guardian", "pos": Vector3(155.0, 0.14, -40.0)},
+		{"slot": "docks_drone_1", "zone": "docks", "cell": Vector2i(3, 0), "type": "combat_drone", "pos": Vector3(150.0, 2.1, 8.0)},
 	]
 	for d in defs:
 		d["instance"] = null
@@ -150,3 +157,23 @@ func get_spawn_stats() -> Dictionary:
 		"active_enemies": get_active_enemy_count(),
 		"max_cap": max_active_enemies,
 	}
+
+
+func spawn_mission_enemy(enemy_type: String, zone_tag: String, world_pos: Vector3, slot_name: String) -> EnemyBase:
+	var packed: PackedScene = DRONE_SCENE
+	match enemy_type:
+		"assault_robot":
+			packed = ROBOT_SCENE
+		"elite_guardian":
+			packed = ELITE_SCENE
+	var enemy := packed.instantiate() as EnemyBase
+	if not enemy:
+		return null
+	enemy.name = "MissionEnemy_" + slot_name
+	enemy.zone_tag = zone_tag
+	enemy.position = world_pos
+	enemy.defeated.connect(func(e: EnemyBase):
+		enemy_defeated.emit(e.enemy_id, e.zone_tag, e.global_position)
+	)
+	add_child(enemy)
+	return enemy

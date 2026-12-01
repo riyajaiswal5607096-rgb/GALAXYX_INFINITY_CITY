@@ -1,0 +1,242 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/settings_menu.gd" id="1_set_script"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.04, 0.065, 0.12, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 0.84, 0.96, 0.72)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_primary"]
+bg_color = Color(0, 0.78, 0.96, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bg"]
+bg_color = Color(0.02, 0.03, 0.065, 1)
+
+[node name="SettingsMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_set_script")
+
+[node name="Bg" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_bg")
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MainPanel" type="PanelContainer" parent="CenterContainer"]
+custom_minimum_size = Vector2(760, 560)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="Margin" type="MarginContainer" parent="CenterContainer/MainPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 26
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 26
+theme_override_constants/margin_bottom = 22
+
+[node name="VBox" type="VBoxContainer" parent="CenterContainer/MainPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="HeaderRow" type="HBoxContainer" parent="CenterContainer/MainPanel/Margin/VBox"]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="CenterContainer/MainPanel/Margin/VBox/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0, 0.92, 1, 1)
+theme_override_font_sizes/font_size = 24
+text = "GRAPHICS, AUDIO & GAME SETTINGS"
+
+[node name="HardwareBadge" type="Label" parent="CenterContainer/MainPanel/Margin/VBox/HeaderRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.35, 0.72, 1)
+theme_override_font_sizes/font_size = 12
+text = "INTEL UHD 620 OPTIMIZED"
+
+[node name="HSep" type="HSeparator" parent="CenterContainer/MainPanel/Margin/VBox"]
+layout_mode = 2
+
+[node name="Grid" type="GridContainer" parent="CenterContainer/MainPanel/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/h_separation = 24
+theme_override_constants/v_separation = 12
+columns = 2
+
+[node name="QualityLbl" type="Label" parent="CenterContainer/MainPanel/Margin/VBox/Grid"]
+layout_mode = 2
+text = "Graphics Quality Preset"
+
+[node name="QualityOption" type="OptionButton" parent="CenterContainer/MainPanel/Margin/VBox/Grid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 34)
+layout_mode = 2
+
+[node name="ResLbl" type="Label" parent="CenterContainer/MainPanel/Margin/VBox/Grid"]
+layout_mode = 2
+text = "Window Resolution"
+
+[node name="ResolutionOption" type="OptionButton" parent="CenterContainer/MainPanel/Margin/VBox/Grid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 34)
+layout_mode = 2
+
+[node name="FullLbl" type="Label" parent="CenterContainer/MainPanel/Margin/VBox/Grid"]
+layout_mode = 2
+text = "Display Mode"
+
+[node name="FullscreenCheck" type="CheckBox" parent="CenterContainer/MainPanel/Margin/VBox/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Fullscreen"
+
+[node name="VsyncLbl" type="Label" parent="CenterContainer/MainPanel/Margin/VBox/Grid"]
+layout_mode = 2
+text = "Vertical Sync (V-Sync)"
+
+[node name="VsyncCheck" type="CheckBox" parent="CenterContainer/MainPanel/Margin/VBox/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Enabled"
+
+[node name="ShadowsLbl" type="Label" parent="CenterContainer/MainPanel/Margin/VBox/Grid"]
+layout_mode = 2
+text = "Dynamic Sun Shadows"
+
+[node name="ShadowsCheck" type="CheckBox" parent="CenterContainer/MainPanel/Margin/VBox/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Enabled"
+
+[node name="GlowLbl" type="Label" parent="CenterContainer/MainPanel/Margin/VBox/Grid"]
+layout_mode = 2
+text = "Neon Bloom / Glow"
+
+[node name="GlowCheck" type="CheckBox" parent="CenterContainer/MainPanel/Margin/VBox/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Enabled"
+
+[node name="AmbLbl" type="Label" parent="CenterContainer/MainPanel/Margin/VBox/Grid"]
+layout_mode = 2
+text = "Atmospheric Fog & Ambience"
+
+[node name="AmbientCheck" type="CheckBox" parent="CenterContainer/MainPanel/Margin/VBox/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Enabled"
+
+[node name="MasterLbl" type="Label" parent="CenterContainer/MainPanel/Margin/VBox/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Master Volume (90%)"
+
+[node name="MasterSlider" type="HSlider" parent="CenterContainer/MainPanel/Margin/VBox/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+max_value = 1.0
+step = 0.05
+value = 0.9
+
+[node name="MusicLbl" type="Label" parent="CenterContainer/MainPanel/Margin/VBox/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Ambience / Music Volume (75%)"
+
+[node name="MusicSlider" type="HSlider" parent="CenterContainer/MainPanel/Margin/VBox/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+max_value = 1.0
+step = 0.05
+value = 0.75
+
+[node name="SfxLbl" type="Label" parent="CenterContainer/MainPanel/Margin/VBox/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "SFX Volume (85%)"
+
+[node name="SfxSlider" type="HSlider" parent="CenterContainer/MainPanel/Margin/VBox/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+max_value = 1.0
+step = 0.05
+value = 0.85
+
+[node name="SensLbl" type="Label" parent="CenterContainer/MainPanel/Margin/VBox/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Mouse Sensitivity (1.0x)"
+
+[node name="SensSlider" type="HSlider" parent="CenterContainer/MainPanel/Margin/VBox/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+min_value = 0.3
+max_value = 2.5
+step = 0.1
+value = 1.0
+
+[node name="StatusLabel" type="Label" parent="CenterContainer/MainPanel/Margin/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.25, 0.96, 0.65, 1)
+theme_override_font_sizes/font_size = 13
+text = ""
+
+[node name="BtnRow" type="HBoxContainer" parent="CenterContainer/MainPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="BackButton" type="Button" parent="CenterContainer/MainPanel/Margin/VBox/BtnRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 42)
+layout_mode = 2
+text = "< BACK TO MENU"
+
+[node name="ResetButton" type="Button" parent="CenterContainer/MainPanel/Margin/VBox/BtnRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 42)
+layout_mode = 2
+text = "RESET DEFAULTS"
+
+[node name="Spacer" type="Control" parent="CenterContainer/MainPanel/Margin/VBox/BtnRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ApplyButton" type="Button" parent="CenterContainer/MainPanel/Margin/VBox/BtnRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 42)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.02, 0.05, 0.1, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_primary")
+theme_override_styles/hover = SubResource("StyleBoxFlat_primary")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_primary")
+text = "APPLY & SAVE"

@@ -1,0 +1,63 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Material" path="res://assets/materials/city/mat_building_cladding.tres" id="1_metal"]
+[ext_resource type="Material" path="res://assets/materials/city/mat_neon_cyan.tres" id="2_cyan"]
+[ext_resource type="Material" path="res://assets/materials/city/mat_industrial_amber.tres" id="3_amber"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_post"]
+height = 4.6
+radius = 0.25
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_pylon"]
+material = ExtResource("1_metal")
+top_radius = 0.22
+bottom_radius = 0.3
+height = 4.6
+radial_segments = 8
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_pipe"]
+material = ExtResource("2_cyan")
+top_radius = 0.24
+bottom_radius = 0.24
+height = 14.0
+radial_segments = 10
+
+[sub_resource type="BoxMesh" id="BoxMesh_collar"]
+material = ExtResource("3_amber")
+size = Vector3(0.7, 0.25, 0.7)
+
+[node name="PropEnergyPipeline" type="StaticBody3D"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="ColL" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 2.3, 0)
+shape = SubResource("CylinderShape3D_post")
+
+[node name="ColR" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 2.3, 0)
+shape = SubResource("CylinderShape3D_post")
+
+[node name="PylonL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 2.3, 0)
+cast_shadow = 0
+visibility_range_end = 140.0
+mesh = SubResource("CylinderMesh_pylon")
+
+[node name="PylonR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 2.3, 0)
+cast_shadow = 0
+visibility_range_end = 140.0
+mesh = SubResource("CylinderMesh_pylon")
+
+[node name="PipeMain" type="MeshInstance3D" parent="."]
+transform = Transform3D(-4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0, 1, 0, 4.3, 0)
+cast_shadow = 0
+visibility_range_end = 175.0
+mesh = SubResource("CylinderMesh_pipe")
+
+[node name="CollarMid" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.3, 0)
+cast_shadow = 0
+visibility_range_end = 155.0
+mesh = SubResource("BoxMesh_collar")

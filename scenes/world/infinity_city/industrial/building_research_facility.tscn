@@ -1,0 +1,127 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Material" path="res://assets/materials/city/mat_building_cladding.tres" id="1_clad"]
+[ext_resource type="Material" path="res://assets/materials/city/mat_plaza_floor.tres" id="2_floor"]
+[ext_resource type="Material" path="res://assets/materials/city/mat_neon_cyan.tres" id="3_cyan"]
+[ext_resource type="Material" path="res://assets/materials/city/mat_industrial_amber.tres" id="4_amber"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
+size = Vector3(15, 0.12, 12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_floor"]
+material = ExtResource("2_floor")
+size = Vector3(15, 0.04, 12)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_back"]
+size = Vector3(15, 5.2, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_back"]
+material = ExtResource("1_clad")
+size = Vector3(15, 5.2, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_side"]
+size = Vector3(0.5, 5.2, 12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_side"]
+material = ExtResource("1_clad")
+size = Vector3(0.5, 5.2, 12)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wing"]
+size = Vector3(5.0, 5.2, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wing"]
+material = ExtResource("1_clad")
+size = Vector3(5.0, 5.2, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_roof"]
+size = Vector3(15.6, 0.6, 12.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_roof"]
+material = ExtResource("1_clad")
+size = Vector3(15.6, 0.6, 12.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_sign"]
+material = ExtResource("4_amber")
+size = Vector3(6.2, 0.45, 0.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_console"]
+material = ExtResource("3_cyan")
+size = Vector3(2.4, 1.1, 1.0)
+
+[node name="BuildingResearchFacility" type="StaticBody3D"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="FloorCol" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+shape = SubResource("BoxShape3D_floor")
+
+[node name="FloorMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.005, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_floor")
+
+[node name="BackCol" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, -5.75)
+shape = SubResource("BoxShape3D_back")
+
+[node name="BackMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, -5.75)
+mesh = SubResource("BoxMesh_back")
+
+[node name="LeftCol" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.25, 2.6, 0)
+shape = SubResource("BoxShape3D_side")
+
+[node name="LeftMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.25, 2.6, 0)
+mesh = SubResource("BoxMesh_side")
+
+[node name="RightCol" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.25, 2.6, 0)
+shape = SubResource("BoxShape3D_side")
+
+[node name="RightMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.25, 2.6, 0)
+mesh = SubResource("BoxMesh_side")
+
+[node name="FrontLCol" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.0, 2.6, 5.75)
+shape = SubResource("BoxShape3D_wing")
+
+[node name="FrontLMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.0, 2.6, 5.75)
+mesh = SubResource("BoxMesh_wing")
+
+[node name="FrontRCol" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.0, 2.6, 5.75)
+shape = SubResource("BoxShape3D_wing")
+
+[node name="FrontRMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.0, 2.6, 5.75)
+mesh = SubResource("BoxMesh_wing")
+
+[node name="RoofCol" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.5, 0)
+shape = SubResource("BoxShape3D_roof")
+
+[node name="RoofMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.5, 0)
+mesh = SubResource("BoxMesh_roof")
+
+[node name="LabBanner" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.3, 5.9)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_sign")
+
+[node name="SignLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.9, 6.2)
+modulate = Color(1, 0.65, 0.22, 1)
+text = "ALIEN TECH RESEARCH FACILITY"
+font_size = 40
+outline_size = 8
+
+[node name="SecurityConsole" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, -3.2)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_console")

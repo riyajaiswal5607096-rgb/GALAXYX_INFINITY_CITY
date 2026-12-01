@@ -1,0 +1,83 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Material" path="res://assets/materials/city/mat_building_cladding.tres" id="1_clad"]
+[ext_resource type="Material" path="res://assets/materials/city/mat_industrial_amber.tres" id="2_amber"]
+[ext_resource type="Material" path="res://assets/materials/city/mat_cargo_teal.tres" id="3_teal"]
+[ext_resource type="Material" path="res://assets/materials/city/mat_neon_cyan.tres" id="4_cyan"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_deck"]
+size = Vector3(14, 0.3, 10)
+
+[sub_resource type="BoxMesh" id="BoxMesh_deck"]
+material = ExtResource("1_clad")
+size = Vector3(14, 0.28, 10)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pillar"]
+size = Vector3(0.9, 9.0, 0.9)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pillar"]
+material = ExtResource("1_clad")
+size = Vector3(0.9, 9.0, 0.9)
+
+[sub_resource type="BoxMesh" id="BoxMesh_gantry"]
+material = ExtResource("2_amber")
+size = Vector3(15.5, 0.7, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_suspended"]
+material = ExtResource("3_teal")
+size = Vector3(5.6, 2.4, 2.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pad_strip"]
+material = ExtResource("4_cyan")
+size = Vector3(12.0, 0.04, 0.35)
+
+[node name="BuildingCargoDock" type="StaticBody3D"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="DeckCol" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+shape = SubResource("BoxShape3D_deck")
+
+[node name="DeckMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_deck")
+
+[node name="CraneLegL" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 4.5, 0)
+shape = SubResource("BoxShape3D_pillar")
+
+[node name="CraneMeshL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 4.5, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_pillar")
+
+[node name="CraneLegR" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 4.5, 0)
+shape = SubResource("BoxShape3D_pillar")
+
+[node name="CraneMeshR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 4.5, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_pillar")
+
+[node name="GantryBeam" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.1, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_gantry")
+
+[node name="SuspendedPod" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 6.4, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_suspended")
+
+[node name="DockStripN" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.17, -4.2)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_pad_strip")
+
+[node name="DockStripS" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.17, 4.2)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_pad_strip")

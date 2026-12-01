@@ -6,7 +6,7 @@
 [ext_resource type="Script" path="res://scripts/world/city_navigation.gd" id="4_nav"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_safety"]
-size = Vector3(520, 0.4, 520)
+size = Vector3(880, 0.4, 520)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_safety_floor"]
 albedo_color = Color(0.04, 0.055, 0.09, 1)
@@ -14,7 +14,7 @@ roughness = 0.9
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_safety"]
 material = SubResource("StandardMaterial3D_safety_floor")
-size = Vector2(520, 520)
+size = Vector2(880, 520)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hud_panel"]
 bg_color = Color(0.035, 0.055, 0.105, 0.86)
@@ -74,7 +74,7 @@ script = ExtResource("1_world_mgr")
 [node name="CityEnvironment" parent="." instance=ExtResource("2_env")]
 
 [node name="SafetyGround" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, -0.25, 0)
 collision_layer = 1
 collision_mask = 0
 
@@ -140,6 +140,7 @@ layout_mode = 2
 theme_override_constants/separation = 4
 
 [node name="MissionHeader" type="Label" parent="HUD/TopLeftMargin/TopLeftVBox/MissionPanel/MissionMargin/MissionVBox"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.84, 0.22, 1)
 theme_override_font_sizes/font_size = 12
