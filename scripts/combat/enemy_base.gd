@@ -284,8 +284,9 @@ func _die() -> void:
 	_spawn_death_explosion()
 	if not _awarded_kill:
 		_awarded_kill = true
-		if ProgressionManager:
-			ProgressionManager.record_enemy_kill(enemy_id, _last_hit_precision)
+		var pm: Variant = ProgressionCatalog.pm()
+		if pm:
+			pm.record_enemy_kill(enemy_id, _last_hit_precision)
 		_try_drop_powerup()
 	defeated.emit(self)
 	queue_free()

@@ -79,7 +79,8 @@ func _build_hero_tabs() -> void:
 func _select_hero(hero_id: String) -> void:
 	_selected_hero_id = hero_id
 	_spawn_preview_hero(hero_id)
-	var eq_id := ProgressionManager.get_equipped_suit_id(hero_id)
+	var pm: Variant = ProgressionCatalog.pm()
+	var eq_id: String = String(pm.get_equipped_suit_id(hero_id)) if pm else "nova_obsidian"
 	_selected_suit_id = eq_id
 	_build_suit_cards()
 	_select_suit(_selected_suit_id)
@@ -88,12 +89,15 @@ func _select_hero(hero_id: String) -> void:
 func _build_suit_cards() -> void:
 	for c in suit_list_box.get_children():
 		c.queue_free()
-	var eq_id := ProgressionManager.get_equipped_suit_id(_selected_hero_id)
+	var pm: Variant = ProgressionCatalog.pm()
+	if not pm:
+		return
+	var eq_id: String = String(pm.get_equipped_suit_id(_selected_hero_id))
 	for s in ProgressionCatalog.get_suits():
 		if String(s["hero_id"]) != _selected_hero_id:
 			continue
 		var sid := String(s["id"])
-		var unlocked := ProgressionManager.is_suit_unlocked(sid)
+		var unlocked: bool = bool(pm.is_suit_unlocked(sid))
 		var is_eq := (sid == eq_id)
 		var btn := Button.new()
 		var badge := "[EQUIPPED]" if is_eq else ("[UNLOCKED]" if unlocked else "[LOCKED]")
@@ -110,9 +114,12 @@ func _build_suit_cards() -> void:
 
 func _select_suit(suit_id: String) -> void:
 	_selected_suit_id = suit_id
-	var suit := ProgressionManager.get_suit_by_id(suit_id)
-	var unlocked := ProgressionManager.is_suit_unlocked(suit_id)
-	var eq_id := ProgressionManager.get_equipped_suit_id(_selected_hero_id)
+	var pm: Variant = ProgressionCatalog.pm()
+	if not pm:
+		return
+	var suit: Dictionary = pm.get_suit_by_id(suit_id)
+	var unlocked: bool = bool(pm.is_suit_unlocked(suit_id))
+	var eq_id: String = String(pm.get_equipped_suit_id(_selected_hero_id))
 	var is_eq := (suit_id == eq_id)
 
 	suit_name_lbl.text = String(suit["name"]).to_upper()
@@ -146,14 +153,18 @@ func _select_suit(suit_id: String) -> void:
 
 
 func _on_equip_pressed() -> void:
-	if ProgressionManager.equip_suit(_selected_hero_id, _selected_suit_id):
+	var pm: Variant = ProgressionCatalog.pm()
+	if pm and pm.equip_suit(_selected_hero_id, _selected_suit_id):
 		_build_suit_cards()
 		_select_suit(_selected_suit_id)
 
 
 func _on_unequip_pressed() -> void:
-	ProgressionManager.unequip_suit(_selected_hero_id)
-	var eq_id := ProgressionManager.get_equipped_suit_id(_selected_hero_id)
+	var pm: Variant = ProgressionCatalog.pm()
+	if not pm:
+		return
+	pm.unequip_suit(_selected_hero_id)
+	var eq_id := String(pm.get_equipped_suit_id(_selected_hero_id))
 	_build_suit_cards()
 	_select_suit(eq_id)
 

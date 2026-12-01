@@ -16,7 +16,10 @@ func _ready() -> void:
 
 
 func _refresh() -> void:
-	var count := int(ProgressionManager.data.get("crystals_collected", 0))
+	var pm: Variant = ProgressionCatalog.pm()
+	if not pm:
+		return
+	var count := int(pm.data.get("crystals_collected", 0))
 	if summary_lbl:
 		summary_lbl.text = "%d / 6 ENERGY CRYSTALS RECOVERED  •  %s" % [
 			count,
@@ -29,7 +32,7 @@ func _refresh() -> void:
 
 	for cinfo in ProgressionCatalog.CRYSTAL_CATALOG:
 		var idx := int(cinfo["index"])
-		var owned := ProgressionManager.has_crystal(idx)
+		var owned := bool(pm.has_crystal(idx))
 		var col: Color = cinfo["color"] as Color
 
 		var panel := PanelContainer.new()

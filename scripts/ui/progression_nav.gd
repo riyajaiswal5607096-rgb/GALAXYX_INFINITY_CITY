@@ -74,8 +74,9 @@ static func populate_top_bar(bar: HBoxContainer, active_id: String, host: Node) 
 
 	var lv_lbl := Label.new()
 	lv_lbl.name = "NavLevelLabel"
-	if ProgressionManager:
-		lv_lbl.text = "LV.%d  (%d/%d XP)" % [ProgressionManager.get_level(), ProgressionManager.get_xp_in_level(), ProgressionManager.get_xp_needed_for_next()]
+	var pm: Variant = ProgressionCatalog.pm()
+	if pm:
+		lv_lbl.text = "LV.%d  (%d/%d XP)" % [int(pm.get_level()), int(pm.get_xp_in_level()), int(pm.get_xp_needed_for_next())]
 	lv_lbl.add_theme_color_override("font_color", Color(0.28, 0.96, 1.0))
 	lv_lbl.add_theme_font_size_override("font_size", 13)
 	lv_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER

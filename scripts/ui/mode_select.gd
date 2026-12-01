@@ -75,12 +75,13 @@ func _refresh_active_hero_banner() -> void:
 	if active_hero_lbl and prof:
 		active_hero_lbl.text = "ACTIVE HERO: %s" % prof.display_name
 		active_hero_lbl.add_theme_color_override("font_color", prof.accent_color)
-	if ProgressionManager:
-		var lv := ProgressionManager.get_level()
-		var xpi := ProgressionManager.get_xp_in_level()
-		var xpn := ProgressionManager.get_xp_needed_for_next()
+	var pm: Variant = ProgressionCatalog.pm()
+	if pm:
+		var lv: int = int(pm.get_level())
+		var xpi: int = int(pm.get_xp_in_level())
+		var xpn: int = int(pm.get_xp_needed_for_next())
 		if hub_level_lbl:
-			hub_level_lbl.text = "%s  •  LV.%d (%d / %d XP)" % [ProgressionManager.get_player_name(), lv, xpi, xpn]
+			hub_level_lbl.text = "%s  •  LV.%d (%d / %d XP)" % [String(pm.get_player_name()), lv, xpi, xpn]
 		if hub_xp_bar:
 			hub_xp_bar.max_value = maxf(float(xpn), 1.0)
 			hub_xp_bar.value = float(xpi)

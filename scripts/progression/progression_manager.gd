@@ -179,7 +179,12 @@ func _normalize_progression_dict(loaded: Dictionary) -> Dictionary:
 	base["level"] = maxi(1, int(base["level"]))
 	base["total_xp"] = maxi(0, int(base["total_xp"]))
 	base["xp_in_level"] = maxi(0, int(base["xp_in_level"]))
-	base["crystals_collected"] = (base["crystals_collected_list"] as Array).size()
+	var clean_crystals: Array = []
+	for cv in (base["crystals_collected_list"] as Array):
+		var ci := clampi(int(cv), 1, 6)
+		_append_unique(clean_crystals, ci)
+	base["crystals_collected_list"] = clean_crystals
+	base["crystals_collected"] = clean_crystals.size()
 	base["landmarks_count"] = (base["discovered_landmarks"] as Array).size()
 	return base
 
@@ -730,7 +735,10 @@ func get_hero_ability_modifiers(hero_id: String, is_pvp: bool = false) -> Dictio
 
 
 func has_crystal(crystal_idx: int) -> bool:
-	return crystal_idx in (data.get("crystals_collected_list", []) as Array)
+	for v in (data.get("crystals_collected_list", []) as Array):
+		if int(v) == crystal_idx:
+			return true
+	return false
 
 
 func has_achievement(ach_id: String) -> bool:
@@ -785,11 +793,11 @@ func _setup_notifications() -> void:
 	add_child(_toast_layer)
 
 	var anchor := MarginContainer.new()
-	anchor.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	anchor.offset_left = -380
-	anchor.offset_top = 18
-	anchor.offset_right = -18
-	anchor.offset_bottom = 128
+	anchor.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	anchor.offset_left = -210
+	anchor.offset_top = -110
+	anchor.offset_right = 210
+	anchor.offset_bottom = -14
 	anchor.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_toast_layer.add_child(anchor)
 

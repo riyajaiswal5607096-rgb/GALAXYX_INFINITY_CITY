@@ -370,9 +370,10 @@ func _build_weapon_mount() -> void:
 
 
 func _get_active_skin(prof: WeaponProfile) -> Dictionary:
-	if not prof or not hero or hero.is_pvp_match or not ProgressionManager:
+	var pm: Variant = ProgressionCatalog.pm()
+	if not prof or not hero or hero.is_pvp_match or not pm:
 		return {}
-	return ProgressionManager.get_equipped_weapon_skin(prof.weapon_id)
+	return pm.get_equipped_weapon_skin(prof.weapon_id)
 
 
 func _get_active_beam_color(prof: WeaponProfile) -> Color:

@@ -126,8 +126,9 @@ func _spawn_hero() -> void:
 	h.position = hero_spawn.global_position if hero_spawn else Vector3(0.0, 0.14, 12.0)
 	add_child(h)
 	h.apply_customization(int(loadout.get("variant_idx", 0)), int(loadout.get("preset_idx", 0)))
-	if ProgressionManager:
-		var eq_suit := ProgressionManager.get_equipped_suit(prof.hero_id)
+	var pm: Variant = ProgressionCatalog.pm()
+	if pm:
+		var eq_suit: Dictionary = pm.get_equipped_suit(prof.hero_id)
 		if int(loadout.get("variant_idx", 0)) == int(eq_suit.get("variant_idx", 0)):
 			h.apply_suit_dict(eq_suit, int(loadout.get("preset_idx", 0)))
 	hero = h
@@ -279,8 +280,9 @@ func _on_unit_defeated(points: int) -> void:
 	if enemies_remaining == 0:
 		score += 250 * current_wave
 		_show_banner("WAVE %d CLEARED! +%d BONUS" % [current_wave, 250 * current_wave], 2.2)
-		if ProgressionManager:
-			ProgressionManager.record_survival_wave_cleared(current_wave, score)
+		var pm: Variant = ProgressionCatalog.pm()
+		if pm:
+			pm.record_survival_wave_cleared(current_wave, score)
 		wave_cleared.emit(current_wave)
 		_wave_delay_timer = 2.4
 	_refresh_top_hud()
@@ -290,8 +292,9 @@ func _on_hero_died() -> void:
 	is_game_over = true
 	if boss_hud_panel:
 		boss_hud_panel.visible = false
-	if ProgressionManager:
-		ProgressionManager.record_survival_run_end(current_wave, score)
+	var pm: Variant = ProgressionCatalog.pm()
+	if pm:
+		pm.record_survival_run_end(current_wave, score)
 	if final_stats_label:
 		final_stats_label.text = "WAVES REACHED: %d\nFINAL SCORE: %d\nTIME SURVIVED: %s" % [current_wave, score, _format_time(elapsed_time)]
 	if game_over_overlay:

@@ -25,8 +25,9 @@ var _active_cat: String = "level"
 func _ready() -> void:
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	ProgressionNav.populate_top_bar(top_nav, "leaderboard", self)
-	if name_edit:
-		name_edit.text = ProgressionManager.get_player_name()
+	var pm: Variant = ProgressionCatalog.pm()
+	if name_edit and pm:
+		name_edit.text = String(pm.get_player_name())
 	if save_btn:
 		save_btn.pressed.connect(_on_save_name)
 	_build_category_tabs()
@@ -35,8 +36,9 @@ func _ready() -> void:
 
 
 func _on_save_name() -> void:
-	if name_edit:
-		ProgressionManager.set_player_name(name_edit.text)
+	var pm: Variant = ProgressionCatalog.pm()
+	if name_edit and pm:
+		pm.set_player_name(name_edit.text)
 		_refresh_table()
 
 
@@ -64,7 +66,8 @@ func _build_category_tabs() -> void:
 func _refresh_table() -> void:
 	for c in entries_box.get_children():
 		c.queue_free()
-	var list := ProgressionManager.get_leaderboard(_active_cat)
+	var pm: Variant = ProgressionCatalog.pm()
+	var list: Array = pm.get_leaderboard(_active_cat) if pm else []
 	if list.is_empty():
 		var emp := Label.new()
 		emp.text = "No local records in this category yet. Play a mode to claim Rank #1!"
@@ -121,7 +124,8 @@ func _refresh_table() -> void:
 func _refresh_matches() -> void:
 	for c in matches_box.get_children():
 		c.queue_free()
-	var matches: Array = ProgressionManager.data.get("showdown_matches", [])
+	var pm: Variant = ProgressionCatalog.pm()
+	var matches: Array = pm.data.get("showdown_matches", []) if pm else []
 	if matches.is_empty():
 		var emp := Label.new()
 		emp.text = "No local 2P Showdown matches played yet."

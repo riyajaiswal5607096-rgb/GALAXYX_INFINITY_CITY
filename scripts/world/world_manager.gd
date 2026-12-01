@@ -162,13 +162,15 @@ func _process(delta: float) -> void:
 		if _toast_timer <= 0.0 and toast_banner:
 			toast_banner.visible = false
 	_landmark_timer += delta
-	if _landmark_timer >= 0.45 and hero and is_instance_valid(hero) and ProgressionManager:
-		_landmark_timer = 0.0
-		var hp := hero.global_position
-		for lm in ProgressionCatalog.EXPLORER_LANDMARKS:
-			var lpos := lm["pos"] as Vector3
-			if Vector2(hp.x - lpos.x, hp.z - lpos.z).length() <= 18.0:
-				ProgressionManager.discover_landmark(String(lm["id"]), String(lm["name"]))
+	if _landmark_timer >= 0.45 and hero and is_instance_valid(hero):
+		var pm: Variant = ProgressionCatalog.pm()
+		if pm:
+			_landmark_timer = 0.0
+			var hp := hero.global_position
+			for lm in ProgressionCatalog.EXPLORER_LANDMARKS:
+				var lpos := lm["pos"] as Vector3
+				if Vector2(hp.x - lpos.x, hp.z - lpos.z).length() <= 18.0:
+					pm.discover_landmark(String(lm["id"]), String(lm["name"]))
 
 
 func _spawn_world_powerups() -> void:
@@ -554,8 +556,9 @@ func _spawn_selected_hero(spawn_pos: Vector3) -> void:
 	spawned.position = spawn_pos
 	add_child(spawned)
 	spawned.apply_customization(int(loadout.get("variant_idx", 0)), int(loadout.get("preset_idx", 0)))
-	if ProgressionManager:
-		var eq_suit := ProgressionManager.get_equipped_suit(profile.hero_id)
+	var pm: Variant = ProgressionCatalog.pm()
+	if pm:
+		var eq_suit: Dictionary = pm.get_equipped_suit(profile.hero_id)
 		if int(loadout.get("variant_idx", 0)) == int(eq_suit.get("variant_idx", 0)):
 			spawned.apply_suit_dict(eq_suit, int(loadout.get("preset_idx", 0)))
 	hero = spawned

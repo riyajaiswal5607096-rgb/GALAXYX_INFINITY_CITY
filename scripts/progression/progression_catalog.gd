@@ -33,6 +33,13 @@ const CRYSTAL_CATALOG := [
 ]
 
 
+static func pm() -> Variant:
+	var ml := Engine.get_main_loop() as SceneTree
+	if ml and ml.root:
+		return ml.root.get_node_or_null("ProgressionManager")
+	return null
+
+
 static func get_xp_for_next_level(level: int) -> int:
 	var lv: int = maxi(1, level)
 	return int(round(150.0 + float(lv - 1) * 90.0 + pow(float(lv - 1), 1.35) * 15.0))

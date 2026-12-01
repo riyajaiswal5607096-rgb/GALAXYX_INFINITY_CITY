@@ -276,10 +276,11 @@ func _resolve_timeout() -> void:
 
 func _finish_match(winner: int, title: String) -> void:
 	match_over = true
-	if ProgressionManager:
+	var pm: Variant = ProgressionCatalog.pm()
+	if pm:
 		var p1_id := hero_p1.hero_profile.hero_id if hero_p1 and hero_p1.hero_profile else "hero_nova"
 		var p2_id := hero_p2.hero_profile.hero_id if hero_p2 and hero_p2.hero_profile else "volt_striker"
-		ProgressionManager.record_showdown_match(winner, p1_score, p2_score, p1_id, p2_id)
+		pm.record_showdown_match(winner, p1_score, p2_score, p1_id, p2_id)
 	if victory_title:
 		victory_title.text = title
 	if victory_stats:

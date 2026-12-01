@@ -21,8 +21,9 @@ func _ready() -> void:
 	if hero and hero.hero_profile:
 		ability_name = hero.hero_profile.ability_name
 		cooldown = hero.hero_profile.ability_cooldown
-		if ProgressionManager:
-			_ability_mods = ProgressionManager.get_hero_ability_modifiers(hero.hero_profile.hero_id, hero.is_pvp_match)
+		var pm: Variant = ProgressionCatalog.pm()
+		if pm:
+			_ability_mods = pm.get_hero_ability_modifiers(hero.hero_profile.hero_id, hero.is_pvp_match)
 			cooldown = maxf(0.5, cooldown * float(_ability_mods.get("cooldown_mult", 1.0)))
 	_setup_audio()
 	cooldown_changed.emit(0.0, cooldown)

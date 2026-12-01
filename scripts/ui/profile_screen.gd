@@ -23,20 +23,24 @@ func _ready() -> void:
 
 
 func _on_save_name() -> void:
-	if name_edit:
-		ProgressionManager.set_player_name(name_edit.text)
+	var pm: Variant = ProgressionCatalog.pm()
+	if name_edit and pm:
+		pm.set_player_name(name_edit.text)
 		ProgressionNav.populate_top_bar(top_nav, "profile", self)
 		_refresh()
 
 
 func _refresh() -> void:
-	var d: Dictionary = ProgressionManager.data
+	var pm: Variant = ProgressionCatalog.pm()
+	if not pm:
+		return
+	var d: Dictionary = pm.data
 	if name_edit:
-		name_edit.text = ProgressionManager.get_player_name()
-	var lv := ProgressionManager.get_level()
-	var xp_in := ProgressionManager.get_xp_in_level()
-	var xp_need := ProgressionManager.get_xp_needed_for_next()
-	var tot_xp := ProgressionManager.get_total_xp()
+		name_edit.text = String(pm.get_player_name())
+	var lv: int = int(pm.get_level())
+	var xp_in: int = int(pm.get_xp_in_level())
+	var xp_need: int = int(pm.get_xp_needed_for_next())
+	var tot_xp: int = int(pm.get_total_xp())
 
 	if level_lbl:
 		level_lbl.text = "LEVEL %d" % lv
@@ -51,7 +55,7 @@ func _refresh() -> void:
 	var loadout := HeroDatabase.load_loadout()
 	var hid := String(loadout.get("hero_id", "hero_nova"))
 	var prof := HeroDatabase.get_hero(hid)
-	var suit := ProgressionManager.get_equipped_suit(hid)
+	var suit: Dictionary = pm.get_equipped_suit(hid)
 	if hero_suit_lbl:
 		hero_suit_lbl.text = "ACTIVE HERO: %s  |  SUIT: %s (%s)" % [
 			prof.display_name if prof else hid,

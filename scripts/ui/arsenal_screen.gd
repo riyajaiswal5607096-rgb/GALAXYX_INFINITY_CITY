@@ -23,12 +23,15 @@ func _refresh() -> void:
 func _build_weapon_skins() -> void:
 	for c in weapon_list_box.get_children():
 		c.queue_free()
+	var pm: Variant = ProgressionCatalog.pm()
+	if not pm:
+		return
 
 	for wp in ProgressionCatalog.get_weapon_skins():
 		var sid := String(wp["id"])
 		var wid := String(wp["weapon_id"])
-		var unlocked := ProgressionManager.is_weapon_skin_unlocked(sid)
-		var is_eq := (ProgressionManager.get_equipped_weapon_skin_id(wid) == sid)
+		var unlocked := bool(pm.is_weapon_skin_unlocked(sid))
+		var is_eq := (String(pm.get_equipped_weapon_skin_id(wid)) == sid)
 		var rar := String(wp["rarity"])
 		var rar_col: Color = ProgressionCatalog.RARITY_COLORS.get(rar, Color.CYAN)
 
@@ -74,7 +77,9 @@ func _build_weapon_skins() -> void:
 		elif unlocked:
 			btn.text = "EQUIP SKIN"
 			btn.pressed.connect(func():
-				ProgressionManager.equip_weapon_skin(wid, sid)
+				var pmm: Variant = ProgressionCatalog.pm()
+				if pmm:
+					pmm.equip_weapon_skin(wid, sid)
 				_refresh()
 			)
 		else:
@@ -87,12 +92,15 @@ func _build_weapon_skins() -> void:
 func _build_ability_upgrades() -> void:
 	for c in upgrade_list_box.get_children():
 		c.queue_free()
+	var pm: Variant = ProgressionCatalog.pm()
+	if not pm:
+		return
 
 	for upg in ProgressionCatalog.get_ability_upgrades():
 		var uid := String(upg["id"])
 		var hid := String(upg["hero_id"])
-		var unlocked := ProgressionManager.is_upgrade_unlocked(uid)
-		var is_eq := ProgressionManager.is_upgrade_equipped(hid, uid)
+		var unlocked := bool(pm.is_upgrade_unlocked(uid))
+		var is_eq := bool(pm.is_upgrade_equipped(hid, uid))
 
 		var panel := PanelContainer.new()
 		panel.add_theme_stylebox_override("panel", ProgressionNav.make_panel_style(Color(0.28, 1.0, 0.72, 0.75) if unlocked else Color(0.28, 0.32, 0.42, 0.55)))
@@ -131,13 +139,17 @@ func _build_ability_upgrades() -> void:
 		elif is_eq:
 			btn.text = "UNEQUIP"
 			btn.pressed.connect(func():
-				ProgressionManager.toggle_upgrade(hid, uid, false)
+				var pmm: Variant = ProgressionCatalog.pm()
+				if pmm:
+					pmm.toggle_upgrade(hid, uid, false)
 				_refresh()
 			)
 		else:
 			btn.text = "EQUIP MOD"
 			btn.pressed.connect(func():
-				ProgressionManager.toggle_upgrade(hid, uid, true)
+				var pmm: Variant = ProgressionCatalog.pm()
+				if pmm:
+					pmm.toggle_upgrade(hid, uid, true)
 				_refresh()
 			)
 		row.add_child(btn)

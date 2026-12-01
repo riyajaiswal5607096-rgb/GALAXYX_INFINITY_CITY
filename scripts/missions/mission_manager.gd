@@ -299,8 +299,9 @@ func _on_crystal_collected(crystal_idx: int) -> void:
 	crystals_count = maxi(crystals_count, crystal_idx)
 	crystal_collected.emit(crystal_idx, crystals_count)
 	_play_complete_sfx()
-	if ProgressionManager:
-		ProgressionManager.record_crystal_collected(crystal_idx)
+	var pm: Variant = ProgressionCatalog.pm()
+	if pm:
+		pm.record_crystal_collected(crystal_idx)
 
 	for obj in objectives:
 		if obj.is_completed() or obj.target_enemy_id != "crystal":
@@ -327,8 +328,9 @@ func _on_enemy_defeated(enemy_id: String, zone_tag: String, _world_pos: Vector3)
 			if completed_now:
 				_remove_beacon(obj.objective_id)
 				_play_complete_sfx()
-				if not is_campaign_mode and ProgressionManager:
-					ProgressionManager.record_free_roam_objective(obj.objective_id)
+				var pm_fr: Variant = ProgressionCatalog.pm()
+				if not is_campaign_mode and pm_fr:
+					pm_fr.record_free_roam_objective(obj.objective_id)
 				objective_completed.emit(obj)
 	if changed:
 		objectives_updated.emit(objectives)
@@ -357,8 +359,9 @@ func _check_campaign_mission_finished() -> void:
 		_mission_finished = true
 		CampaignSave.record_mission_complete(current_mission_idx)
 		var mcfg: Dictionary = CAMPAIGN_DATA[current_mission_idx]
-		if ProgressionManager:
-			ProgressionManager.record_story_mission_complete(current_mission_idx, String(mcfg["id"]))
+		var pm: Variant = ProgressionCatalog.pm()
+		if pm:
+			pm.record_story_mission_complete(current_mission_idx, String(mcfg["id"]))
 		var is_final := (current_mission_idx == CAMPAIGN_DATA.size() - 1)
 		all_objectives_completed.emit()
 		campaign_mission_completed.emit(current_mission_idx, String(mcfg["title"]), String(mcfg["summary"]), is_final)

@@ -16,8 +16,11 @@ func _ready() -> void:
 
 
 func _refresh() -> void:
+	var pm: Variant = ProgressionCatalog.pm()
+	if not pm:
+		return
 	var achs := ProgressionCatalog.get_achievements()
-	var unlocked_cnt := (ProgressionManager.data.get("unlocked_achievements", []) as Array).size()
+	var unlocked_cnt := (pm.data.get("unlocked_achievements", []) as Array).size()
 	if summary_lbl:
 		summary_lbl.text = "ACHIEVEMENTS & HERO BADGES: %d / %d UNLOCKED" % [unlocked_cnt, achs.size()]
 	if not grid:
@@ -27,9 +30,9 @@ func _refresh() -> void:
 
 	for a in achs:
 		var aid := String(a["id"])
-		var unlocked := ProgressionManager.has_achievement(aid)
+		var unlocked := bool(pm.has_achievement(aid))
 		var target := int(a["target"])
-		var cur_val := mini(target, int(ProgressionManager.data.get(String(a["stat"]), 0)))
+		var cur_val := mini(target, int(pm.data.get(String(a["stat"]), 0)))
 		var col: Color = a["color"] as Color
 
 		var panel := PanelContainer.new()

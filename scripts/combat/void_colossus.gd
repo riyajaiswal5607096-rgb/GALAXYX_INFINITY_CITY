@@ -254,8 +254,9 @@ func _trigger_victory_defeat() -> void:
 	collision_layer = 0
 	remove_from_group("enemies")
 	remove_from_group("damageable_targets")
-	if ProgressionManager:
-		ProgressionManager.record_boss_victory()
+	var pm: Variant = ProgressionCatalog.pm()
+	if pm:
+		pm.record_boss_victory()
 	_play_boss_sfx("res://assets/audio/combat/mission_complete.tres")
 	_emit_hud_state("VOID COLOSSUS DEFEATED!")
 	boss_defeated.emit()

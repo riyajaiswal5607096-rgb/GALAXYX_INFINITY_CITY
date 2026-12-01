@@ -35,7 +35,7 @@ func _physics_process(delta: float) -> void:
 	if space:
 		var q := PhysicsRayQueryParameters3D.create(global_position, next_pos, collision_mask)
 		q.collide_with_bodies = true
-		if shooter is CollisionObject3D:
+		if is_instance_valid(shooter) and shooter is CollisionObject3D:
 			q.exclude = [(shooter as CollisionObject3D).get_rid()]
 		var hit := space.intersect_ray(q)
 		if not hit.is_empty():
