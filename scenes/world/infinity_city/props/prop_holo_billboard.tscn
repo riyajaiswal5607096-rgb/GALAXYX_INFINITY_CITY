@@ -1,0 +1,41 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Material" path="res://assets/materials/city/mat_building_cladding.tres" id="1_metal"]
+[ext_resource type="Material" path="res://assets/materials/city/mat_holo_cyan.tres" id="2_holo"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_posts"]
+size = Vector3(5.6, 4.0, 0.6)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_post"]
+material = ExtResource("1_metal")
+top_radius = 0.14
+bottom_radius = 0.18
+height = 4.2
+radial_segments = 8
+
+[sub_resource type="QuadMesh" id="QuadMesh_screen"]
+material = ExtResource("2_holo")
+size = Vector2(5.4, 2.7)
+
+[node name="PropHoloBillboard" type="StaticBody3D"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.0, 0)
+shape = SubResource("BoxShape3D_posts")
+
+[node name="PostL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.55, 2.1, 0)
+visibility_range_end = 135.0
+mesh = SubResource("CylinderMesh_post")
+
+[node name="PostR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.55, 2.1, 0)
+visibility_range_end = 135.0
+mesh = SubResource("CylinderMesh_post")
+
+[node name="ScreenMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.35, 0)
+visibility_range_end = 155.0
+mesh = SubResource("QuadMesh_screen")

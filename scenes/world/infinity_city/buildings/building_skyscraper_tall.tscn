@@ -1,0 +1,84 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Material" path="res://assets/materials/city/mat_building_cladding.tres" id="1_clad"]
+[ext_resource type="Material" path="res://assets/materials/city/mat_building_windows.tres" id="2_win"]
+[ext_resource type="Material" path="res://assets/materials/city/mat_neon_cyan.tres" id="3_cyan"]
+[ext_resource type="Material" path="res://assets/materials/city/mat_neon_magenta.tres" id="4_magenta"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_sky"]
+size = Vector3(17, 56, 17)
+
+[sub_resource type="BoxOccluder3D" id="BoxOccluder3D_sky"]
+size = Vector3(15.5, 48, 15.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_podium"]
+material = ExtResource("1_clad")
+size = Vector3(17, 7.5, 17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_shaft"]
+material = ExtResource("2_win")
+size = Vector3(15.2, 41.0, 15.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_upper"]
+material = ExtResource("2_win")
+size = Vector3(11.6, 8.5, 11.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_collar"]
+material = ExtResource("3_cyan")
+size = Vector3(15.7, 0.35, 15.7)
+
+[sub_resource type="BoxMesh" id="BoxMesh_spire"]
+material = ExtResource("4_magenta")
+size = Vector3(0.42, 8.0, 0.42)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lod_far"]
+material = ExtResource("2_win")
+size = Vector3(16.0, 56.0, 16.0)
+
+[node name="BuildingSkyscraperTall" type="StaticBody3D"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 28.0, 0)
+shape = SubResource("BoxShape3D_sky")
+
+[node name="OccluderInstance3D" type="OccluderInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 24.0, 0)
+occluder = SubResource("BoxOccluder3D_sky")
+
+[node name="Podium" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.75, 0)
+visibility_range_end = 155.0
+mesh = SubResource("BoxMesh_podium")
+
+[node name="MainShaft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 28.0, 0)
+visibility_range_end = 155.0
+mesh = SubResource("BoxMesh_shaft")
+
+[node name="CrownSetback" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 52.5, 0)
+visibility_range_end = 155.0
+mesh = SubResource("BoxMesh_upper")
+
+[node name="NeonCollarMid" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 26.0, 0)
+visibility_range_end = 220.0
+mesh = SubResource("BoxMesh_collar")
+
+[node name="NeonCollarCrown" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 48.6, 0)
+visibility_range_end = 250.0
+mesh = SubResource("BoxMesh_collar")
+
+[node name="MagentaSpire" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 60.5, 0)
+visibility_range_end = 260.0
+mesh = SubResource("BoxMesh_spire")
+
+[node name="LodFarProxy" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 28.0, 0)
+visibility_range_begin = 148.0
+visibility_range_end = 420.0
+mesh = SubResource("BoxMesh_lod_far")

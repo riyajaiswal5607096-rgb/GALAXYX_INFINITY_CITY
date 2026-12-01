@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/city/road_asphalt_albedo.png" id="1_liegq"]
+[ext_resource type="Texture2D" path="res://assets/textures/city/road_asphalt_roughness.png" id="2_5u573"]
+
+[resource]
+albedo_texture = ExtResource("1_liegq")
+roughness_texture = ExtResource("2_5u573")
+uv1_scale = Vector3(1, 4, 1)

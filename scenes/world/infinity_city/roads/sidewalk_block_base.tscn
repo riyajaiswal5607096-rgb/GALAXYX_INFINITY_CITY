@@ -1,0 +1,90 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Material" path="res://assets/materials/city/mat_sidewalk.tres" id="1_sidewalk_mat"]
+[ext_resource type="Material" path="res://assets/materials/city/mat_neon_cyan.tres" id="2_cyan_mat"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_top"]
+size = Vector3(37.2, 0.16, 37.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_top"]
+material = ExtResource("1_sidewalk_mat")
+size = Vector3(38, 0.08, 38)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ramp_ns"]
+size = Vector3(38, 0.08, 0.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ramp_ew"]
+size = Vector3(0.6, 0.08, 38)
+
+[sub_resource type="BoxMesh" id="BoxMesh_curb_ns"]
+material = ExtResource("2_cyan_mat")
+size = Vector3(37.8, 0.025, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_curb_ew"]
+material = ExtResource("2_cyan_mat")
+size = Vector3(0.06, 0.025, 37.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_under"]
+size = Vector3(38, 0.4, 38)
+
+[sub_resource type="BoxMesh" id="BoxMesh_under"]
+material = ExtResource("1_sidewalk_mat")
+size = Vector3(38, 0.04, 38)
+
+[node name="SidewalkBlockBase" type="StaticBody3D"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="TopCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("BoxShape3D_top")
+
+[node name="SubFoundationCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.22, 0)
+shape = SubResource("BoxShape3D_under")
+
+[node name="RampNorth" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.991445, 0.130526, 0, -0.130526, 0.991445, 0, 0.005, -18.85)
+shape = SubResource("BoxShape3D_ramp_ns")
+
+[node name="RampSouth" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.991445, -0.130526, 0, 0.130526, 0.991445, 0, 0.005, 18.85)
+shape = SubResource("BoxShape3D_ramp_ns")
+
+[node name="RampWest" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.991445, -0.130526, 0, 0.130526, 0.991445, 0, 0, 0, 1, -18.85, 0.005, 0)
+shape = SubResource("BoxShape3D_ramp_ew")
+
+[node name="RampEast" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.991445, 0.130526, 0, -0.130526, 0.991445, 0, 0, 0, 1, 18.85, 0.005, 0)
+shape = SubResource("BoxShape3D_ramp_ew")
+
+[node name="SidewalkMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_top")
+
+[node name="CurbApronBase" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_under")
+
+[node name="CurbGlowNorth" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.082, -18.92)
+visibility_range_end = 95.0
+mesh = SubResource("BoxMesh_curb_ns")
+
+[node name="CurbGlowSouth" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.082, 18.92)
+visibility_range_end = 95.0
+mesh = SubResource("BoxMesh_curb_ns")
+
+[node name="CurbGlowWest" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.92, 0.082, 0)
+visibility_range_end = 95.0
+mesh = SubResource("BoxMesh_curb_ew")
+
+[node name="CurbGlowEast" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.92, 0.082, 0)
+visibility_range_end = 95.0
+mesh = SubResource("BoxMesh_curb_ew")

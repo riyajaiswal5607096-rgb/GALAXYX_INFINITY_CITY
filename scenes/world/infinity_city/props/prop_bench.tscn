@@ -1,0 +1,42 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Material" path="res://assets/materials/city/mat_building_cladding.tres" id="1_metal"]
+[ext_resource type="Material" path="res://assets/materials/city/mat_neon_cyan.tres" id="2_cyan"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bench"]
+size = Vector3(2.2, 0.9, 0.72)
+
+[sub_resource type="BoxMesh" id="BoxMesh_seat"]
+material = ExtResource("1_metal")
+size = Vector3(2.2, 0.1, 0.62)
+
+[sub_resource type="BoxMesh" id="BoxMesh_back"]
+material = ExtResource("1_metal")
+size = Vector3(2.2, 0.42, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_trim"]
+material = ExtResource("2_cyan")
+size = Vector3(2.1, 0.04, 0.06)
+
+[node name="PropBench" type="StaticBody3D"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+shape = SubResource("BoxShape3D_bench")
+
+[node name="Seat" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.46, 0)
+visibility_range_end = 80.0
+mesh = SubResource("BoxMesh_seat")
+
+[node name="Backrest" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.965926, -0.258819, 0, 0.258819, 0.965926, 0, 0.72, -0.26)
+visibility_range_end = 80.0
+mesh = SubResource("BoxMesh_back")
+
+[node name="GlowStrip" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.39, 0.28)
+visibility_range_end = 80.0
+mesh = SubResource("BoxMesh_trim")

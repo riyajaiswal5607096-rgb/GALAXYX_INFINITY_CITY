@@ -1,0 +1,37 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Material" path="res://assets/materials/city/mat_building_cladding.tres" id="1_metal"]
+[ext_resource type="Material" path="res://assets/materials/city/mat_neon_cyan.tres" id="2_cyan"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_sign"]
+height = 3.2
+radius = 0.14
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_post"]
+material = ExtResource("1_metal")
+top_radius = 0.06
+bottom_radius = 0.09
+height = 3.2
+radial_segments = 8
+
+[sub_resource type="BoxMesh" id="BoxMesh_plate"]
+material = ExtResource("2_cyan")
+size = Vector3(1.3, 0.36, 0.06)
+
+[node name="PropStreetSign" type="StaticBody3D"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+shape = SubResource("CylinderShape3D_sign")
+
+[node name="PostMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+visibility_range_end = 85.0
+mesh = SubResource("CylinderMesh_post")
+
+[node name="BladeMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 2.85, 0)
+visibility_range_end = 85.0
+mesh = SubResource("BoxMesh_plate")

@@ -1,0 +1,72 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Material" path="res://assets/materials/city/mat_building_cladding.tres" id="1_clad"]
+[ext_resource type="Material" path="res://assets/materials/city/mat_building_windows.tres" id="2_win"]
+[ext_resource type="Material" path="res://assets/materials/city/mat_warm_interior.tres" id="3_warm"]
+[ext_resource type="Material" path="res://assets/materials/city/mat_neon_cyan.tres" id="4_cyan"]
+[ext_resource type="Material" path="res://assets/materials/city/mat_neon_magenta.tres" id="5_magenta"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_main"]
+size = Vector3(12, 9.2, 10)
+
+[sub_resource type="BoxMesh" id="BoxMesh_base"]
+material = ExtResource("1_clad")
+size = Vector3(12, 3.8, 10)
+
+[sub_resource type="BoxMesh" id="BoxMesh_upper"]
+material = ExtResource("2_win")
+size = Vector3(11.4, 5.2, 9.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_canopy"]
+material = ExtResource("1_clad")
+size = Vector3(12.6, 0.35, 2.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_storefront"]
+material = ExtResource("3_warm")
+size = Vector3(8.8, 2.5, 0.16)
+
+[sub_resource type="BoxMesh" id="BoxMesh_sign"]
+material = ExtResource("5_magenta")
+size = Vector3(4.6, 0.5, 0.28)
+
+[sub_resource type="BoxMesh" id="BoxMesh_trim"]
+material = ExtResource("1_clad")
+size = Vector3(11.8, 0.35, 9.8)
+
+[node name="BuildingCommercialSmall" type="StaticBody3D"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 0)
+shape = SubResource("BoxShape3D_main")
+
+[node name="GroundBase" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, 0)
+visibility_range_end = 190.0
+mesh = SubResource("BoxMesh_base")
+
+[node name="UpperFloor" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.4, 0)
+visibility_range_end = 190.0
+mesh = SubResource("BoxMesh_upper")
+
+[node name="Canopy" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.65, 5.4)
+visibility_range_end = 135.0
+mesh = SubResource("BoxMesh_canopy")
+
+[node name="ShopWindowFront" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 5.02)
+visibility_range_end = 135.0
+mesh = SubResource("BoxMesh_storefront")
+
+[node name="NeonSignFront" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.25, 5.15)
+visibility_range_end = 155.0
+mesh = SubResource("BoxMesh_sign")
+
+[node name="RoofTrim" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.05, 0)
+visibility_range_end = 190.0
+mesh = SubResource("BoxMesh_trim")

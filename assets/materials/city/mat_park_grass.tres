@@ -1,0 +1,8 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/city/park_grass_albedo.png" id="1_7vun2"]
+
+[resource]
+albedo_texture = ExtResource("1_7vun2")
+roughness = 0.86
+uv1_scale = Vector3(6, 6, 6)

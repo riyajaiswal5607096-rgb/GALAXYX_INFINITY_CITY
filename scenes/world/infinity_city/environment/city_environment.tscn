@@ -1,0 +1,64 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="AudioStream" path="res://assets/audio/city/city_ambience.tres" id="1_ambience"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_twilight"]
+sky_top_color = Color(0.035, 0.065, 0.15, 1)
+sky_horizon_color = Color(0.11, 0.27, 0.42, 1)
+sky_curve = 0.22
+ground_bottom_color = Color(0.02, 0.035, 0.075, 1)
+ground_horizon_color = Color(0.07, 0.16, 0.28, 1)
+ground_curve = 0.15
+sun_angle_max = 18.0
+
+[sub_resource type="Sky" id="Sky_city"]
+sky_material = SubResource("ProceduralSkyMaterial_twilight")
+radiance_size = 2
+
+[sub_resource type="Environment" id="Environment_city"]
+background_mode = 2
+sky = SubResource("Sky_city")
+ambient_light_source = 3
+ambient_light_color = Color(0.26, 0.38, 0.54, 1)
+ambient_light_sky_contribution = 0.65
+ambient_light_energy = 0.58
+tonemap_mode = 3
+tonemap_white = 1.25
+glow_enabled = true
+glow_levels/1 = 0.0
+glow_levels/2 = 0.5
+glow_levels/3 = 0.8
+glow_levels/4 = 0.4
+glow_intensity = 0.42
+glow_strength = 0.72
+glow_bloom = 0.08
+glow_hdr_threshold = 0.95
+fog_enabled = true
+fog_light_color = Color(0.08, 0.17, 0.3, 1)
+fog_light_energy = 0.95
+fog_density = 0.0042
+
+[node name="CityEnvironment" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_city")
+
+[node name="KeyTwilightSun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.819152, -0.353404, 0.452692, 0, 0.788011, 0.615661, -0.573576, -0.504319, 0.645501, 0, 45, 0)
+light_color = Color(0.78, 0.89, 1, 1)
+light_energy = 1.28
+shadow_enabled = true
+shadow_bias = 0.05
+directional_shadow_mode = 0
+directional_shadow_max_distance = 62.0
+
+[node name="RimFillLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.866025, 0.25, -0.433013, 0, 0.866025, 0.5, 0.5, 0.433013, -0.75, 0, 35, 0)
+light_color = Color(0.95, 0.38, 0.75, 1)
+light_energy = 0.26
+shadow_enabled = false
+
+[node name="CityAmbiencePlayer" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("1_ambience")
+volume_db = -12.0
+autoplay = true

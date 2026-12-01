@@ -1,0 +1,55 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Material" path="res://assets/materials/city/mat_building_cladding.tres" id="1_metal"]
+[ext_resource type="Material" path="res://assets/materials/city/mat_park_grass.tres" id="2_grass"]
+[ext_resource type="Material" path="res://assets/materials/city/mat_neon_cyan.tres" id="3_cyan"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_planter"]
+size = Vector3(2.2, 1.0, 2.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_box"]
+material = ExtResource("1_metal")
+size = Vector3(2.2, 0.56, 2.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_soil"]
+material = ExtResource("2_grass")
+size = Vector3(1.9, 0.08, 1.9)
+
+[sub_resource type="BoxMesh" id="BoxMesh_trim"]
+material = ExtResource("3_cyan")
+size = Vector3(2.24, 0.05, 2.24)
+
+[sub_resource type="SphereMesh" id="SphereMesh_canopy"]
+material = ExtResource("2_grass")
+radius = 1.05
+height = 1.85
+radial_segments = 10
+rings = 5
+
+[node name="PropPlanter" type="StaticBody3D"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("BoxShape3D_planter")
+
+[node name="PlanterBox" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0)
+visibility_range_end = 105.0
+mesh = SubResource("BoxMesh_box")
+
+[node name="Turf" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+visibility_range_end = 105.0
+mesh = SubResource("BoxMesh_soil")
+
+[node name="NeonRim" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.48, 0)
+visibility_range_end = 105.0
+mesh = SubResource("BoxMesh_trim")
+
+[node name="Canopy" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, 0)
+visibility_range_end = 120.0
+mesh = SubResource("SphereMesh_canopy")

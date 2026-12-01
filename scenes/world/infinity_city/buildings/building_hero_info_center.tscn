@@ -1,0 +1,148 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="Material" path="res://assets/materials/city/mat_building_cladding.tres" id="1_clad"]
+[ext_resource type="Material" path="res://assets/materials/city/mat_plaza_floor.tres" id="2_floor"]
+[ext_resource type="Material" path="res://assets/materials/city/mat_neon_cyan.tres" id="3_cyan"]
+[ext_resource type="Material" path="res://assets/materials/city/mat_neon_magenta.tres" id="4_magenta"]
+[ext_resource type="Material" path="res://assets/materials/city/mat_warm_interior.tres" id="5_warm"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
+size = Vector3(14, 0.12, 12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_floor"]
+material = ExtResource("2_floor")
+size = Vector3(14, 0.04, 12)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_back"]
+size = Vector3(14, 5.2, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_back"]
+material = ExtResource("1_clad")
+size = Vector3(14, 5.2, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_side"]
+size = Vector3(0.5, 5.2, 12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_side"]
+material = ExtResource("1_clad")
+size = Vector3(0.5, 5.2, 12)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_front_wing"]
+size = Vector3(4.6, 5.2, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_front_wing"]
+material = ExtResource("1_clad")
+size = Vector3(4.6, 5.2, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_roof"]
+size = Vector3(14.6, 0.6, 12.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_roof"]
+material = ExtResource("1_clad")
+size = Vector3(14.6, 0.6, 12.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_header"]
+material = ExtResource("3_cyan")
+size = Vector3(5.2, 0.45, 0.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_kiosk"]
+size = Vector3(2.8, 1.1, 1.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_kiosk"]
+material = ExtResource("1_clad")
+size = Vector3(2.8, 1.0, 1.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_holo"]
+material = ExtResource("4_magenta")
+size = Vector3(2.2, 1.1, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ceiling_strip"]
+material = ExtResource("5_warm")
+size = Vector3(9.0, 0.12, 0.5)
+
+[node name="BuildingHeroInfoCenter" type="StaticBody3D"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="FloorCollider" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+shape = SubResource("BoxShape3D_floor")
+
+[node name="FloorMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.005, 0)
+mesh = SubResource("BoxMesh_floor")
+
+[node name="BackWallCol" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, -5.75)
+shape = SubResource("BoxShape3D_back")
+
+[node name="BackWallMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, -5.75)
+mesh = SubResource("BoxMesh_back")
+
+[node name="LeftWallCol" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.75, 2.6, 0)
+shape = SubResource("BoxShape3D_side")
+
+[node name="LeftWallMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.75, 2.6, 0)
+mesh = SubResource("BoxMesh_side")
+
+[node name="RightWallCol" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.75, 2.6, 0)
+shape = SubResource("BoxShape3D_side")
+
+[node name="RightWallMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.75, 2.6, 0)
+mesh = SubResource("BoxMesh_side")
+
+[node name="FrontLeftCol" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.7, 2.6, 5.75)
+shape = SubResource("BoxShape3D_front_wing")
+
+[node name="FrontLeftMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.7, 2.6, 5.75)
+mesh = SubResource("BoxMesh_front_wing")
+
+[node name="FrontRightCol" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.7, 2.6, 5.75)
+shape = SubResource("BoxShape3D_front_wing")
+
+[node name="FrontRightMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.7, 2.6, 5.75)
+mesh = SubResource("BoxMesh_front_wing")
+
+[node name="RoofCol" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.5, 0)
+shape = SubResource("BoxShape3D_roof")
+
+[node name="RoofMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.5, 0)
+mesh = SubResource("BoxMesh_roof")
+
+[node name="DoorPortalGlow" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 5.85)
+mesh = SubResource("BoxMesh_header")
+
+[node name="SignLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.85, 6.2)
+modulate = Color(0.15, 0.95, 1, 1)
+text = "HERO COMMAND & INFO HUB"
+font_size = 44
+outline_size = 8
+
+[node name="KioskCol" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, -2.5)
+shape = SubResource("BoxShape3D_kiosk")
+
+[node name="KioskBase" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -2.5)
+mesh = SubResource("BoxMesh_kiosk")
+
+[node name="KioskHoloScreen" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, -2.5)
+mesh = SubResource("BoxMesh_holo")
+
+[node name="CeilingLightStrip" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.1, 0)
+mesh = SubResource("BoxMesh_ceiling_strip")

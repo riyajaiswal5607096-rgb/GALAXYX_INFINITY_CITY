@@ -1,0 +1,22 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Material" path="res://assets/materials/city/mat_road_straight.tres" id="1_road_mat"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_road"]
+size = Vector3(12, 0.5, 38)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_road"]
+material = ExtResource("1_road_mat")
+size = Vector2(12, 38)
+
+[node name="RoadStraight" type="StaticBody3D"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+shape = SubResource("BoxShape3D_road")
+
+[node name="AsphaltMesh" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_road")

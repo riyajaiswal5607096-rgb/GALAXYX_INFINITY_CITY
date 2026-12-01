@@ -1,0 +1,79 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Material" path="res://assets/materials/city/mat_building_cladding.tres" id="1_clad"]
+[ext_resource type="Material" path="res://assets/materials/city/mat_building_windows.tres" id="2_win"]
+[ext_resource type="Material" path="res://assets/materials/city/mat_neon_cyan.tres" id="3_cyan"]
+[ext_resource type="Material" path="res://assets/materials/city/mat_warm_interior.tres" id="4_warm"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_body"]
+size = Vector3(15, 26, 13)
+
+[sub_resource type="BoxMesh" id="BoxMesh_podium"]
+material = ExtResource("1_clad")
+size = Vector3(15, 5.5, 13)
+
+[sub_resource type="BoxMesh" id="BoxMesh_tower"]
+material = ExtResource("2_win")
+size = Vector3(13.8, 19.5, 11.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_crown"]
+material = ExtResource("1_clad")
+size = Vector3(10.5, 2.2, 8.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_band"]
+material = ExtResource("3_cyan")
+size = Vector3(14.3, 0.24, 12.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lobby"]
+material = ExtResource("4_warm")
+size = Vector3(8.0, 3.2, 13.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lod_far"]
+material = ExtResource("2_win")
+size = Vector3(14.5, 26.0, 12.5)
+
+[node name="BuildingMediumOffice" type="StaticBody3D"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13.0, 0)
+shape = SubResource("BoxShape3D_body")
+
+[node name="DetailRoot" type="Node3D" parent="."]
+
+[node name="Podium" type="MeshInstance3D" parent="DetailRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.75, 0)
+visibility_range_end = 135.0
+mesh = SubResource("BoxMesh_podium")
+
+[node name="GlassTower" type="MeshInstance3D" parent="DetailRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 15.2, 0)
+visibility_range_end = 135.0
+mesh = SubResource("BoxMesh_tower")
+
+[node name="RoofCrown" type="MeshInstance3D" parent="DetailRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 26.0, 0)
+visibility_range_end = 135.0
+mesh = SubResource("BoxMesh_crown")
+
+[node name="CyanBeltLow" type="MeshInstance3D" parent="DetailRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.6, 0)
+visibility_range_end = 150.0
+mesh = SubResource("BoxMesh_band")
+
+[node name="CyanBeltTop" type="MeshInstance3D" parent="DetailRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 24.8, 0)
+visibility_range_end = 150.0
+mesh = SubResource("BoxMesh_band")
+
+[node name="LobbyGlow" type="MeshInstance3D" parent="DetailRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
+visibility_range_end = 115.0
+mesh = SubResource("BoxMesh_lobby")
+
+[node name="LodFarProxy" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13.0, 0)
+visibility_range_begin = 128.0
+visibility_range_end = 360.0
+mesh = SubResource("BoxMesh_lod_far")

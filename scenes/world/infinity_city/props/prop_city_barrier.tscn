@@ -1,0 +1,33 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Material" path="res://assets/materials/city/mat_building_cladding.tres" id="1_metal"]
+[ext_resource type="Material" path="res://assets/materials/city/mat_neon_magenta.tres" id="2_magenta"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_barrier"]
+size = Vector3(3.4, 1.05, 0.55)
+
+[sub_resource type="BoxMesh" id="BoxMesh_base"]
+material = ExtResource("1_metal")
+size = Vector3(3.4, 0.9, 0.55)
+
+[sub_resource type="BoxMesh" id="BoxMesh_strip"]
+material = ExtResource("2_magenta")
+size = Vector3(3.2, 0.14, 0.58)
+
+[node name="PropCityBarrier" type="StaticBody3D"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
+shape = SubResource("BoxShape3D_barrier")
+
+[node name="BodyMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+visibility_range_end = 110.0
+mesh = SubResource("BoxMesh_base")
+
+[node name="GlowBar" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0)
+visibility_range_end = 120.0
+mesh = SubResource("BoxMesh_strip")

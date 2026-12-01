@@ -1,0 +1,11 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/city/holo_ad_magenta.png" id="1_b26bs"]
+
+[resource]
+transparency = 1
+cull_mode = 2
+albedo_texture = ExtResource("1_b26bs")
+emission_enabled = true
+emission_energy_multiplier = 1.65
+emission_texture = ExtResource("1_b26bs")

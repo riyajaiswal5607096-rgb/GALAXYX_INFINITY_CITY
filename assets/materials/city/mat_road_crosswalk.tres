@@ -1,0 +1,8 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/city/road_crosswalk_albedo.png" id="1_uw0ew"]
+[ext_resource type="Texture2D" path="res://assets/textures/city/road_asphalt_roughness.png" id="2_ve0ry"]
+
+[resource]
+albedo_texture = ExtResource("1_uw0ew")
+roughness_texture = ExtResource("2_ve0ry")
