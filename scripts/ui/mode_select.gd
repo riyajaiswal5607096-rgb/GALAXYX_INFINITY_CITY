@@ -13,6 +13,8 @@ const SETTINGS_SCENE := "res://scenes/ui/settings_menu.tscn"
 const TEST_ARENA_SCENE := "res://scenes/world/test_arena.tscn"
 
 @onready var active_hero_lbl: Label = %ActiveHeroLabel
+@onready var hub_level_lbl: Label = get_node_or_null("%HubLevelLabel")
+@onready var hub_xp_bar: ProgressBar = get_node_or_null("%HubXpBar")
 @onready var campaign_status_lbl: Label = %CampaignStatusLabel
 @onready var continue_btn: Button = %ContinueCampaignBtn
 @onready var new_game_btn: Button = %NewCampaignBtn
@@ -27,6 +29,13 @@ const TEST_ARENA_SCENE := "res://scenes/world/test_arena.tscn"
 @onready var settings_btn: Button = %SettingsBtn
 @onready var test_arena_btn: Button = %TestArenaBtn
 @onready var quit_btn: Button = %QuitBtn
+
+@onready var profile_nav_btn: Button = get_node_or_null("%ProfileNavBtn")
+@onready var suits_nav_btn: Button = get_node_or_null("%SuitsNavBtn")
+@onready var arsenal_nav_btn: Button = get_node_or_null("%ArsenalNavBtn")
+@onready var crystals_nav_btn: Button = get_node_or_null("%CrystalsNavBtn")
+@onready var ach_nav_btn: Button = get_node_or_null("%AchievementsNavBtn")
+@onready var lb_nav_btn: Button = get_node_or_null("%LeaderboardNavBtn")
 
 var _heroes: Array[HeroProfile] = []
 
@@ -66,6 +75,15 @@ func _refresh_active_hero_banner() -> void:
 	if active_hero_lbl and prof:
 		active_hero_lbl.text = "ACTIVE HERO: %s" % prof.display_name
 		active_hero_lbl.add_theme_color_override("font_color", prof.accent_color)
+	if ProgressionManager:
+		var lv := ProgressionManager.get_level()
+		var xpi := ProgressionManager.get_xp_in_level()
+		var xpn := ProgressionManager.get_xp_needed_for_next()
+		if hub_level_lbl:
+			hub_level_lbl.text = "%s  •  LV.%d (%d / %d XP)" % [ProgressionManager.get_player_name(), lv, xpi, xpn]
+		if hub_xp_bar:
+			hub_xp_bar.max_value = maxf(float(xpn), 1.0)
+			hub_xp_bar.value = float(xpi)
 
 
 func _refresh_campaign_status() -> void:
@@ -109,6 +127,18 @@ func _connect_signals() -> void:
 		test_arena_btn.pressed.connect(func(): get_tree().change_scene_to_file(TEST_ARENA_SCENE))
 	if quit_btn:
 		quit_btn.pressed.connect(func(): get_tree().quit())
+	if profile_nav_btn:
+		profile_nav_btn.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/ui/profile_screen.tscn"))
+	if suits_nav_btn:
+		suits_nav_btn.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/ui/suit_collection.tscn"))
+	if arsenal_nav_btn:
+		arsenal_nav_btn.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/ui/arsenal_screen.tscn"))
+	if crystals_nav_btn:
+		crystals_nav_btn.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/ui/crystal_collection.tscn"))
+	if ach_nav_btn:
+		ach_nav_btn.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/ui/achievements_screen.tscn"))
+	if lb_nav_btn:
+		lb_nav_btn.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/ui/leaderboard_screen.tscn"))
 
 
 func start_continue_campaign() -> void:

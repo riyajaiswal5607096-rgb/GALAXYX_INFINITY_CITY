@@ -93,13 +93,33 @@ theme_override_colors/font_color = Color(0.84, 0.9, 1, 0.8)
 theme_override_font_sizes/font_size = 14
 text = "ONE UNIVERSE. FOUR HEROES. INFINITE BATTLES."
 
-[node name="ActiveHeroLabel" type="Label" parent="MainMargin/RootVBox/HeaderRow"]
+[node name="StatusStack" type="VBoxContainer" parent="MainMargin/RootVBox/HeaderRow"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 3
+
+[node name="ActiveHeroLabel" type="Label" parent="MainMargin/RootVBox/HeaderRow/StatusStack"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 0.95, 1, 1)
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 15
 text = "ACTIVE HERO: HERO NOVA"
-vertical_alignment = 1
+horizontal_alignment = 2
+
+[node name="HubLevelLabel" type="Label" parent="MainMargin/RootVBox/HeaderRow/StatusStack"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.35, 1)
+theme_override_font_sizes/font_size = 13
+text = "Guardian  •  LV.1 (0 / 150 XP)"
+horizontal_alignment = 2
+
+[node name="HubXpBar" type="ProgressBar" parent="MainMargin/RootVBox/HeaderRow/StatusStack"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(260, 8)
+layout_mode = 2
+value = 0.0
+show_percentage = false
 
 [node name="ModeGrid" type="GridContainer" parent="MainMargin/RootVBox"]
 layout_mode = 2
@@ -323,6 +343,52 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_cta")
 theme_override_styles/hover = SubResource("StyleBoxFlat_cta")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_cta")
 text = "ENTER INFINITY CITY"
+
+[node name="ProgressionRow" type="HBoxContainer" parent="MainMargin/RootVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ProfileNavBtn" type="Button" parent="MainMargin/RootVBox/ProgressionRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "PLAYER PROFILE"
+
+[node name="SuitsNavBtn" type="Button" parent="MainMargin/RootVBox/ProgressionRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "SUIT COLLECTION"
+
+[node name="ArsenalNavBtn" type="Button" parent="MainMargin/RootVBox/ProgressionRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "WEAPONS & POWERS"
+
+[node name="CrystalsNavBtn" type="Button" parent="MainMargin/RootVBox/ProgressionRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "CRYSTALS"
+
+[node name="AchievementsNavBtn" type="Button" parent="MainMargin/RootVBox/ProgressionRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "ACHIEVEMENTS"
+
+[node name="LeaderboardNavBtn" type="Button" parent="MainMargin/RootVBox/ProgressionRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "LEADERBOARDS"
 
 [node name="UtilityRow" type="HBoxContainer" parent="MainMargin/RootVBox"]
 layout_mode = 2

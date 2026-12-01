@@ -35,6 +35,7 @@ const MODE_SELECT_PATH := "res://scenes/ui/mode_select.tscn"
 @onready var deploy_button: Button = %DeployButton
 @onready var test_arena_button: Button = get_node_or_null("%TestArenaButton")
 @onready var mode_select_button: Button = get_node_or_null("%ModeSelectButton")
+@onready var suit_collection_button: Button = get_node_or_null("%SuitCollectionButton")
 @onready var rotate_left_btn: Button = %RotateLeftBtn
 @onready var rotate_right_btn: Button = %RotateRightBtn
 @onready var reset_rot_btn: Button = %ResetRotBtn
@@ -82,6 +83,8 @@ func _connect_controls() -> void:
 		test_arena_button.pressed.connect(_on_test_arena_pressed)
 	if mode_select_button:
 		mode_select_button.pressed.connect(_on_mode_select_pressed)
+	if suit_collection_button:
+		suit_collection_button.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/ui/suit_collection.tscn"))
 	if rotate_left_btn:
 		rotate_left_btn.pressed.connect(func(): _target_yaw -= 0.65)
 	if rotate_right_btn:

@@ -1,0 +1,281 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/suit_collection.gd" id="1_sc"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.04, 0.065, 0.13, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0, 0.82, 1, 0.48)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_hangar"]
+sky_top_color = Color(0.02, 0.035, 0.09, 1)
+sky_horizon_color = Color(0.06, 0.12, 0.24, 1)
+ground_bottom_color = Color(0.02, 0.03, 0.07, 1)
+ground_horizon_color = Color(0.05, 0.1, 0.2, 1)
+
+[sub_resource type="Sky" id="Sky_hangar"]
+sky_material = SubResource("ProceduralSkyMaterial_hangar")
+
+[sub_resource type="Environment" id="Environment_hangar"]
+background_mode = 2
+sky = SubResource("Sky_hangar")
+ambient_light_source = 3
+ambient_light_energy = 0.78
+tonemap_mode = 2
+glow_enabled = true
+glow_intensity = 0.6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_podium"]
+albedo_color = Color(0.08, 0.11, 0.18, 1)
+metallic = 0.65
+roughness = 0.35
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ring"]
+albedo_color = Color(0, 0.92, 1, 1)
+emission_enabled = true
+emission = Color(0, 0.92, 1, 1)
+emission_energy_multiplier = 2.0
+
+[node name="SuitCollection" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_sc")
+
+[node name="Bg" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.022, 0.032, 0.072, 1)
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 14
+
+[node name="VBox" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="TopNav" type="HBoxContainer" parent="Margin/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Content" type="HBoxContainer" parent="Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 14
+
+[node name="HeroCol" type="PanelContainer" parent="Margin/VBox/Content"]
+custom_minimum_size = Vector2(210, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="M" type="MarginContainer" parent="Margin/VBox/Content/HeroCol"]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+
+[node name="V" type="VBoxContainer" parent="Margin/VBox/Content/HeroCol/M"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Hdr" type="Label" parent="Margin/VBox/Content/HeroCol/M/V"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.92, 1, 1)
+text = "SELECT HERO"
+
+[node name="HeroTabsBox" type="VBoxContainer" parent="Margin/VBox/Content/HeroCol/M/V"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="SuitsCol" type="PanelContainer" parent="Margin/VBox/Content"]
+custom_minimum_size = Vector2(390, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="M" type="MarginContainer" parent="Margin/VBox/Content/SuitsCol"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 10
+
+[node name="V" type="VBoxContainer" parent="Margin/VBox/Content/SuitsCol/M"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Hdr" type="Label" parent="Margin/VBox/Content/SuitsCol/M/V"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.92, 1, 1)
+text = "SUIT COLLECTION (5 SUITS PER HERO)"
+
+[node name="Scroll" type="ScrollContainer" parent="Margin/VBox/Content/SuitsCol/M/V"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="SuitListBox" type="VBoxContainer" parent="Margin/VBox/Content/SuitsCol/M/V/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="PreviewCol" type="VBoxContainer" parent="Margin/VBox/Content"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="PreviewPanel" type="PanelContainer" parent="Margin/VBox/Content/PreviewCol"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="PreviewStage" type="SubViewportContainer" parent="Margin/VBox/Content/PreviewCol/PreviewPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+stretch = true
+
+[node name="VP" type="SubViewport" parent="Margin/VBox/Content/PreviewCol/PreviewPanel/PreviewStage"]
+own_world_3d = true
+handle_input_locally = false
+msaa_3d = 1
+size = Vector2i(520, 400)
+render_target_update_mode = 4
+
+[node name="WorldEnv" type="WorldEnvironment" parent="Margin/VBox/Content/PreviewCol/PreviewPanel/PreviewStage/VP"]
+environment = SubResource("Environment_hangar")
+
+[node name="KeyLight" type="DirectionalLight3D" parent="Margin/VBox/Content/PreviewCol/PreviewPanel/PreviewStage/VP"]
+transform = Transform3D(0.866025, -0.25, 0.433013, 0, 0.866025, 0.5, -0.5, -0.433013, 0.75, 2, 4, 4)
+light_energy = 1.45
+
+[node name="RimLight" type="DirectionalLight3D" parent="Margin/VBox/Content/PreviewCol/PreviewPanel/PreviewStage/VP"]
+transform = Transform3D(-0.866025, 0.25, -0.433013, 0, 0.866025, 0.5, 0.5, 0.433013, -0.75, -2, 3, -3)
+light_color = Color(0.4, 0.85, 1, 1)
+light_energy = 0.9
+
+[node name="PreviewCamera" type="Camera3D" parent="Margin/VBox/Content/PreviewCol/PreviewPanel/PreviewStage/VP"]
+transform = Transform3D(1, 0, 0, 0, 0.984808, 0.173648, 0, -0.173648, 0.984808, 0, 1.38, 2.55)
+fov = 44.0
+
+[node name="HeroPreviewRoot" type="Node3D" parent="Margin/VBox/Content/PreviewCol/PreviewPanel/PreviewStage/VP"]
+unique_name_in_owner = true
+transform = Transform3D(0.939373, 0, 0.342898, 0, 1, 0, -0.342898, 0, 0.939373, 0, 0, 0)
+
+[node name="Podium" type="CSGCylinder3D" parent="Margin/VBox/Content/PreviewCol/PreviewPanel/PreviewStage/VP"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.04, 0)
+radius = 0.92
+height = 0.08
+sides = 32
+material = SubResource("StandardMaterial3D_podium")
+
+[node name="PodiumRing" type="CSGCylinder3D" parent="Margin/VBox/Content/PreviewCol/PreviewPanel/PreviewStage/VP"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.03, 0)
+radius = 0.97
+height = 0.03
+sides = 32
+material_override = SubResource("StandardMaterial3D_ring")
+
+[node name="RotBar" type="HBoxContainer" parent="Margin/VBox/Content/PreviewCol"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="RotateLeftBtn" type="Button" parent="Margin/VBox/Content/PreviewCol/RotBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(100, 30)
+layout_mode = 2
+text = "< Rotate"
+
+[node name="ResetRotBtn" type="Button" parent="Margin/VBox/Content/PreviewCol/RotBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(100, 30)
+layout_mode = 2
+text = "Reset"
+
+[node name="RotateRightBtn" type="Button" parent="Margin/VBox/Content/PreviewCol/RotBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(100, 30)
+layout_mode = 2
+text = "Rotate >"
+
+[node name="DetailPanel" type="PanelContainer" parent="Margin/VBox/Content/PreviewCol"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="M" type="MarginContainer" parent="Margin/VBox/Content/PreviewCol/DetailPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 10
+
+[node name="V" type="VBoxContainer" parent="Margin/VBox/Content/PreviewCol/DetailPanel/M"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="SuitNameLabel" type="Label" parent="Margin/VBox/Content/PreviewCol/DetailPanel/M/V"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "OBSIDIAN CYAN"
+
+[node name="RarityLabel" type="Label" parent="Margin/VBox/Content/PreviewCol/DetailPanel/M/V"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "COMMON RARITY • COSMETIC ONLY"
+
+[node name="RequirementLabel" type="Label" parent="Margin/VBox/Content/PreviewCol/DetailPanel/M/V"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "Requirement: Starter Tactical Suit"
+
+[node name="SuitStatusLabel" type="Label" parent="Margin/VBox/Content/PreviewCol/DetailPanel/M/V"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "STATUS: EQUIPPED"
+
+[node name="BtnRow" type="HBoxContainer" parent="Margin/VBox/Content/PreviewCol/DetailPanel/M/V"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="EquipSuitBtn" type="Button" parent="Margin/VBox/Content/PreviewCol/DetailPanel/M/V/BtnRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "EQUIP SUIT"
+
+[node name="UnequipSuitBtn" type="Button" parent="Margin/VBox/Content/PreviewCol/DetailPanel/M/V/BtnRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 38)
+layout_mode = 2
+text = "UNEQUIP TO DEFAULT"
