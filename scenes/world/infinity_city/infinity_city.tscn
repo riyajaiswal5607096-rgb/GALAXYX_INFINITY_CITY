@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/world_manager.gd" id="1_world_mgr"]
 [ext_resource type="PackedScene" path="res://scenes/world/infinity_city/environment/city_environment.tscn" id="2_env"]
@@ -28,6 +28,18 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_boss_panel"]
+bg_color = Color(0.08, 0.03, 0.12, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.95, 0.22, 0.75, 0.85)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp_fill"]
 bg_color = Color(0.15, 0.9, 0.56, 1)
 corner_radius_top_left = 4
@@ -37,6 +49,20 @@ corner_radius_bottom_left = 4
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cd_fill"]
 bg_color = Color(0, 0.88, 1, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_boss_hp"]
+bg_color = Color(0.95, 0.18, 0.45, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_boss_sh"]
+bg_color = Color(0.7, 0.35, 1, 1)
 corner_radius_top_left = 4
 corner_radius_top_right = 4
 corner_radius_bottom_right = 4
@@ -58,6 +84,7 @@ shape = SubResource("BoxShape3D_safety")
 
 [node name="SafetyMesh" type="MeshInstance3D" parent="SafetyGround"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, 0)
+cast_shadow = 0
 mesh = SubResource("PlaneMesh_safety")
 
 [node name="HeroSpawnPoint" type="Marker3D" parent="."]
@@ -73,33 +100,131 @@ script = ExtResource("3_streaming")
 [node name="HUD" type="CanvasLayer" parent="."]
 
 [node name="TopLeftMargin" type="MarginContainer" parent="HUD"]
-offset_right = 720.0
-offset_bottom = 86.0
+offset_right = 560.0
+offset_bottom = 250.0
 theme_override_constants/margin_left = 20
-theme_override_constants/margin_top = 16
+theme_override_constants/margin_top = 14
 
 [node name="TopLeftVBox" type="VBoxContainer" parent="HUD/TopLeftMargin"]
 layout_mode = 2
+theme_override_constants/separation = 8
 
 [node name="TitleLabel" type="Label" parent="HUD/TopLeftMargin/TopLeftVBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 0.9, 1, 1)
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 20
 text = "GALAXYX: INFINITY CITY"
 
 [node name="SubtitleLabel" type="Label" parent="HUD/TopLeftMargin/TopLeftVBox"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.86, 0.93, 1, 0.88)
-theme_override_font_sizes/font_size = 13
-text = "WASD: Move | Shift: Sprint | Space: Jump | Q: Power | Tab: Hero Select | Esc: Free Mouse"
+theme_override_font_sizes/font_size = 12
+text = "LMB/F: Fire | 1-4: Guns | R: Reload | Q: Power | Tab: Heroes"
+
+[node name="MissionPanel" type="PanelContainer" parent="HUD/TopLeftMargin/TopLeftVBox"]
+custom_minimum_size = Vector2(310, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_hud_panel")
+
+[node name="MissionMargin" type="MarginContainer" parent="HUD/TopLeftMargin/TopLeftVBox/MissionPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 8
+
+[node name="MissionVBox" type="VBoxContainer" parent="HUD/TopLeftMargin/TopLeftVBox/MissionPanel/MissionMargin"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="MissionHeader" type="Label" parent="HUD/TopLeftMargin/TopLeftVBox/MissionPanel/MissionMargin/MissionVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.84, 0.22, 1)
+theme_override_font_sizes/font_size = 12
+text = "ACTIVE DISTRICT OBJECTIVES"
+
+[node name="MissionListBox" type="VBoxContainer" parent="HUD/TopLeftMargin/TopLeftVBox/MissionPanel/MissionMargin/MissionVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="BossHudAnchor" type="MarginContainer" parent="HUD"]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -220.0
+offset_right = 220.0
+offset_bottom = 100.0
+grow_horizontal = 2
+theme_override_constants/margin_top = 14
+
+[node name="BossHudPanel" type="PanelContainer" parent="HUD/BossHudAnchor"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_boss_panel")
+
+[node name="BossMargin" type="MarginContainer" parent="HUD/BossHudAnchor/BossHudPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 8
+
+[node name="BossVBox" type="VBoxContainer" parent="HUD/BossHudAnchor/BossHudPanel/BossMargin"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="BossHeaderRow" type="HBoxContainer" parent="HUD/BossHudAnchor/BossHudPanel/BossMargin/BossVBox"]
+layout_mode = 2
+
+[node name="BossTitleLabel" type="Label" parent="HUD/BossHudAnchor/BossHudPanel/BossMargin/BossVBox/BossHeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.32, 0.85, 1)
+theme_override_font_sizes/font_size = 14
+text = "BOSS: THE VOID COLOSSUS"
+
+[node name="BossHpLabel" type="Label" parent="HUD/BossHudAnchor/BossHudPanel/BossMargin/BossVBox/BossHeaderRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.92, 1, 1)
+theme_override_font_sizes/font_size = 12
+text = "850 / 850"
+
+[node name="BossShieldBar" type="ProgressBar" parent="HUD/BossHudAnchor/BossHudPanel/BossMargin/BossVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 6)
+layout_mode = 2
+theme_override_styles/fill = SubResource("StyleBoxFlat_boss_sh")
+max_value = 200.0
+value = 200.0
+show_percentage = false
+
+[node name="BossHpBar" type="ProgressBar" parent="HUD/BossHudAnchor/BossHudPanel/BossMargin/BossVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+theme_override_styles/fill = SubResource("StyleBoxFlat_boss_hp")
+max_value = 850.0
+value = 850.0
+show_percentage = false
+
+[node name="BossStatusLabel" type="Label" parent="HUD/BossHudAnchor/BossHudPanel/BossMargin/BossVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.78, 0.35, 1)
+theme_override_font_sizes/font_size = 11
+text = "ENGAGED"
 
 [node name="TopRightNavAnchor" type="MarginContainer" parent="HUD"]
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -224.0
-offset_bottom = 268.0
+offset_left = -236.0
+offset_bottom = 290.0
 grow_horizontal = 0
 theme_override_constants/margin_top = 14
 theme_override_constants/margin_right = 18
@@ -117,7 +242,7 @@ theme_override_constants/margin_bottom = 10
 
 [node name="NavVBox" type="VBoxContainer" parent="HUD/TopRightNavAnchor/NavPanel/NavMargin"]
 layout_mode = 2
-theme_override_constants/separation = 5
+theme_override_constants/separation = 4
 
 [node name="DistrictNameLabel" type="Label" parent="HUD/TopRightNavAnchor/NavPanel/NavMargin/NavVBox"]
 unique_name_in_owner = true
@@ -135,7 +260,7 @@ text = "Central Plaza"
 
 [node name="MinimapWidget" type="Control" parent="HUD/TopRightNavAnchor/NavPanel/NavMargin/NavVBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(180, 160)
+custom_minimum_size = Vector2(188, 160)
 layout_mode = 2
 script = ExtResource("4_nav")
 
@@ -152,6 +277,13 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.65, 0.95, 1, 0.95)
 theme_override_font_sizes/font_size = 11
 text = "NEAREST: Central Plaza (0m)"
+
+[node name="ObjDistLabel" type="Label" parent="HUD/TopRightNavAnchor/NavPanel/NavMargin/NavVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.86, 0.25, 1)
+theme_override_font_sizes/font_size = 11
+text = "OBJ: Clear the Plaza (18m)"
 
 [node name="HeroHudAnchor" type="MarginContainer" parent="HUD"]
 anchors_preset = 2
@@ -238,3 +370,165 @@ layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.35, 0.72, 1)
 theme_override_font_sizes/font_size = 12
 text = "ABILITY ACTIVE"
+
+[node name="WeaponHudAnchor" type="MarginContainer" parent="HUD"]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -335.0
+offset_top = -126.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 18
+
+[node name="WeaponHudPanel" type="PanelContainer" parent="HUD/WeaponHudAnchor"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_hud_panel")
+
+[node name="WeaponMargin" type="MarginContainer" parent="HUD/WeaponHudAnchor/WeaponHudPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 10
+
+[node name="WeaponVBox" type="VBoxContainer" parent="HUD/WeaponHudAnchor/WeaponHudPanel/WeaponMargin"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="WeaponTopRow" type="HBoxContainer" parent="HUD/WeaponHudAnchor/WeaponHudPanel/WeaponMargin/WeaponVBox"]
+layout_mode = 2
+
+[node name="HudWeaponName" type="Label" parent="HUD/WeaponHudAnchor/WeaponHudPanel/WeaponMargin/WeaponVBox/WeaponTopRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.15, 0.94, 1, 1)
+theme_override_font_sizes/font_size = 15
+text = "[1] Pulse Rifle"
+
+[node name="HudAmmoLabel" type="Label" parent="HUD/WeaponHudAnchor/WeaponHudPanel/WeaponMargin/WeaponVBox/WeaponTopRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.96, 0.85, 1)
+theme_override_font_sizes/font_size = 15
+text = "28 / 28"
+
+[node name="HudWeaponSlotsLabel" type="Label" parent="HUD/WeaponHudAnchor/WeaponHudPanel/WeaponMargin/WeaponVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.84, 0.95, 0.9)
+theme_override_font_sizes/font_size = 11
+text = "1:Pulse  2:Plasma  3:SMG  4:Railgun | R:Reload"
+
+[node name="ToastBanner" type="Label" parent="HUD"]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -260.0
+offset_top = 114.0
+offset_right = 260.0
+offset_bottom = 148.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.2, 1, 0.68, 1)
+theme_override_font_sizes/font_size = 17
+text = "OBJECTIVE COMPLETE!"
+horizontal_alignment = 1
+
+[node name="Crosshair" type="Control" parent="HUD"]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -12.0
+offset_top = -12.0
+offset_right = 12.0
+offset_bottom = 12.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Horiz" type="ColorRect" parent="HUD/Crosshair"]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 11.0
+offset_right = 20.0
+offset_bottom = 13.0
+mouse_filter = 2
+color = Color(0.15, 0.95, 1, 0.8)
+
+[node name="Vert" type="ColorRect" parent="HUD/Crosshair"]
+layout_mode = 0
+offset_left = 11.0
+offset_top = 4.0
+offset_right = 13.0
+offset_bottom = 20.0
+mouse_filter = 2
+color = Color(0.15, 0.95, 1, 0.8)
+
+[node name="DeathOverlay" type="ColorRect" parent="HUD"]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.05, 0.01, 0.03, 0.78)
+
+[node name="CenterBox" type="CenterContainer" parent="HUD/DeathOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="DeathPanel" type="PanelContainer" parent="HUD/DeathOverlay/CenterBox"]
+custom_minimum_size = Vector2(380, 180)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_boss_panel")
+
+[node name="DeathVBox" type="VBoxContainer" parent="HUD/DeathOverlay/CenterBox/DeathPanel"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 12
+
+[node name="DefeatTitle" type="Label" parent="HUD/DeathOverlay/CenterBox/DeathPanel/DeathVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.25, 0.45, 1)
+theme_override_font_sizes/font_size = 24
+text = "HERO DEFEATED"
+horizontal_alignment = 1
+
+[node name="DefeatHint" type="Label" parent="HUD/DeathOverlay/CenterBox/DeathPanel/DeathVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.92, 1, 0.9)
+theme_override_font_sizes/font_size = 13
+text = "Restore shield & suit integrity at Central Plaza"
+horizontal_alignment = 1
+
+[node name="DeathBtnRow" type="HBoxContainer" parent="HUD/DeathOverlay/CenterBox/DeathPanel/DeathVBox"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 12
+
+[node name="RespawnButton" type="Button" parent="HUD/DeathOverlay/CenterBox/DeathPanel/DeathVBox/DeathBtnRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 40)
+layout_mode = 2
+text = "RESPAWN HERO"
+
+[node name="ReturnSelectButton" type="Button" parent="HUD/DeathOverlay/CenterBox/DeathPanel/DeathVBox/DeathBtnRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 40)
+layout_mode = 2
+text = "HERO SELECT"

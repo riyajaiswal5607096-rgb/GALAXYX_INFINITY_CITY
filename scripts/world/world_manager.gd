@@ -1,11 +1,13 @@
 class_name WorldManager
 extends Node3D
 ## Master coordinator for Infinity City:
-## Builds the modular road network and distant horizon skyline, initializes
-## CityStreamingManager cells around HeroSpawnPoint, spawns the selected hero
-## loadout, and wires Phase 1 combat/ability HUD + Phase 2 CityNavigation HUD.
+## Builds the modular road network & skyline, streams CityCell districts,
+## manages ambient hover traffic & sidewalk pedestrians, spawns the selected hero
+## with weapons & abilities, runs enemy encounter zones, Void Colossus boss,
+## MissionManager objectives, Respawn lifecycle, and unified HUD.
 
 const CHARACTER_SELECT_PATH := "res://scenes/ui/character_select.tscn"
+const BOSS_ARENA_SCENE_PATH := "res://scenes/combat/boss/boss_arena_zone.tscn"
 
 const ROAD_STRAIGHT_SCENE := preload("res://scenes/world/infinity_city/roads/road_straight.tscn")
 const ROAD_INTERSECTION_SCENE := preload("res://scenes/world/infinity_city/roads/road_intersection.tscn")
@@ -22,6 +24,7 @@ const BLOCK_SCENES := {
 	Vector2i(1, -1): {"scene": "res://scenes/world/infinity_city/districts/block_corporate_heights.tscn", "zone": "Northeast Tech Quarter", "keep": true, "proxy_h": 54.0},
 	Vector2i(-1, 1): {"scene": "res://scenes/world/infinity_city/districts/block_midtown_civic.tscn", "zone": "Southwest Civic Sector", "keep": true, "proxy_h": 26.0},
 	Vector2i(1, 1): {"scene": "res://scenes/world/infinity_city/districts/block_midtown_civic.tscn", "zone": "Southeast Midtown Arcade", "keep": true, "proxy_h": 26.0},
+	Vector2i(0, -2): {"scene": BOSS_ARENA_SCENE_PATH, "zone": "Void Containment Arena", "keep": false, "proxy_h": 12.0},
 }
 
 @onready var road_network: Node3D = $RoadNetwork
@@ -38,14 +41,38 @@ const BLOCK_SCENES := {
 @onready var hud_cooldown_bar: ProgressBar = %HudCooldownBar
 @onready var hud_status_badge: Label = %HudStatusBadge
 
+@onready var hud_weapon_name: Label = %HudWeaponName
+@onready var hud_ammo_label: Label = %HudAmmoLabel
+@onready var mission_list_box: VBoxContainer = %MissionListBox
+@onready var toast_banner: Label = %ToastBanner
+@onready var crosshair: Control = %Crosshair
+
+@onready var boss_hud_panel: PanelContainer = %BossHudPanel
+@onready var boss_hp_label: Label = %BossHpLabel
+@onready var boss_shield_bar: ProgressBar = %BossShieldBar
+@onready var boss_hp_bar: ProgressBar = %BossHpBar
+@onready var boss_status_label: Label = %BossStatusLabel
+
+@onready var death_overlay: ColorRect = %DeathOverlay
+@onready var respawn_btn: Button = %RespawnButton
+@onready var return_select_btn: Button = %ReturnSelectButton
+
 @onready var city_navigation: CityNavigation = %MinimapWidget
 @onready var nav_district_label: Label = %DistrictNameLabel
 @onready var nav_zone_label: Label = %ZoneNameLabel
 @onready var nav_coords_label: Label = %CoordsLabel
 @onready var nav_nearest_label: Label = %NearestLabel
+@onready var nav_obj_dist_label: Label = %ObjDistLabel
 
 var hero: HeroCharacter = null
+var traffic_manager: CityTrafficManager = null
+var pedestrian_manager: CityPedestrianManager = null
+var enemy_spawner: EnemySpawnManager = null
+var mission_manager: MissionManager = null
+
 var _spawned_once: bool = false
+var _toast_timer: float = 0.0
+var _connected_boss: VoidColossus = null
 
 
 func _ready() -> void:
@@ -56,14 +83,110 @@ func _ready() -> void:
 	var spawn_pos := hero_spawn_point.global_position if hero_spawn_point else Vector3(0.0, 0.14, 12.5)
 	streaming_manager.warmup_around(spawn_pos)
 	streaming_manager.active_zone_changed.connect(_on_active_zone_changed)
+	streaming_manager.cell_loaded.connect(_on_cell_loaded)
 
 	_spawn_selected_hero(spawn_pos)
+	_setup_city_life()
+	_setup_combat_and_missions()
+	_connect_ui_buttons()
+	_try_bind_boss()
+
 	if hero:
 		streaming_manager.set_target(hero)
 		if city_navigation:
-			city_navigation.bind_hud(hero, nav_district_label, nav_zone_label, nav_coords_label, nav_nearest_label)
+			city_navigation.bind_hud(hero, nav_district_label, nav_zone_label, nav_coords_label, nav_nearest_label, nav_obj_dist_label)
 			city_navigation.set_zone_text("Infinity Central District", "Central Plaza")
+			if mission_manager:
+				city_navigation.set_active_objectives(mission_manager.get_active_objectives())
 		print("GALAXYX: INFINITY CITY READY! Hero=", hero.hero_profile.display_name if hero.hero_profile else "Hero", " Pos=", hero.global_position)
+
+
+func _process(delta: float) -> void:
+	if _toast_timer > 0.0:
+		_toast_timer -= delta
+		if _toast_timer <= 0.0 and toast_banner:
+			toast_banner.visible = false
+
+
+func _setup_city_life() -> void:
+	traffic_manager = CityTrafficManager.new()
+	traffic_manager.name = "CityTraffic"
+	add_child(traffic_manager)
+	traffic_manager.set_target(hero)
+
+	pedestrian_manager = CityPedestrianManager.new()
+	pedestrian_manager.name = "CityPedestrians"
+	add_child(pedestrian_manager)
+	pedestrian_manager.set_target(hero)
+
+
+func _setup_combat_and_missions() -> void:
+	enemy_spawner = EnemySpawnManager.new()
+	enemy_spawner.name = "EnemySpawnManager"
+	add_child(enemy_spawner)
+	enemy_spawner.setup(streaming_manager, hero)
+
+	mission_manager = MissionManager.new()
+	mission_manager.name = "MissionManager"
+	add_child(mission_manager)
+	mission_manager.objectives_updated.connect(_on_objectives_updated)
+	mission_manager.objective_completed.connect(_on_objective_completed)
+	mission_manager.all_objectives_completed.connect(_on_all_objectives_completed)
+	mission_manager.setup(self, enemy_spawner)
+
+
+func _connect_ui_buttons() -> void:
+	if respawn_btn:
+		respawn_btn.pressed.connect(respawn_player)
+	if return_select_btn:
+		return_select_btn.pressed.connect(func():
+			Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+			get_tree().change_scene_to_file(CHARACTER_SELECT_PATH)
+		)
+
+
+func _on_cell_loaded(grid_coords: Vector2i, _zone_label: String) -> void:
+	if grid_coords == Vector2i(0, -2):
+		call_deferred("_try_bind_boss")
+
+
+func _try_bind_boss() -> void:
+	var boss := find_child("VoidColossus", true, false) as VoidColossus
+	if not boss or boss == _connected_boss:
+		return
+	_connected_boss = boss
+	boss.boss_engaged.connect(func(_b: VoidColossus):
+		if boss_hud_panel:
+			boss_hud_panel.visible = true
+	)
+	boss.boss_disengaged.connect(func():
+		if boss_hud_panel:
+			boss_hud_panel.visible = false
+	)
+	boss.boss_health_changed.connect(_on_boss_health_changed)
+	boss.boss_defeated.connect(_on_boss_defeated)
+
+
+func _on_boss_health_changed(hp: int, max_hp: int, shield: int, max_sh: int, status_text: String) -> void:
+	if boss_hud_panel:
+		boss_hud_panel.visible = true
+	if boss_hp_label:
+		boss_hp_label.text = "%d / %d" % [hp, max_hp]
+	if boss_hp_bar:
+		boss_hp_bar.max_value = max_hp
+		boss_hp_bar.value = hp
+	if boss_shield_bar:
+		boss_shield_bar.max_value = max_sh
+		boss_shield_bar.value = shield
+		boss_shield_bar.visible = shield > 0
+	if boss_status_label:
+		boss_status_label.text = status_text
+
+
+func _on_boss_defeated() -> void:
+	if boss_hud_panel:
+		boss_hud_panel.visible = false
+	_show_toast("VICTORY! THE VOID COLOSSUS DEFEATED!", 4.5)
 
 
 func _build_road_network() -> void:
@@ -73,7 +196,6 @@ func _build_road_network() -> void:
 	var outer_ring := [-125.0, 125.0]
 	var all_roads := [-125.0, -75.0, -25.0, 25.0, 75.0, 125.0]
 
-	# Grid intersections at inner 4x4 crossings plus ring T-junctions
 	for rx in all_roads:
 		for rz in all_roads:
 			if absf(rx) > 100.0 and absf(rz) > 100.0:
@@ -82,7 +204,6 @@ func _build_road_network() -> void:
 			junc.position = Vector3(rx, 0.0, rz)
 			road_network.add_child(junc)
 
-	# Straight segments along inner streets (spanning -100, -50, 0, +50, +100)
 	var block_coords := [-100.0, -50.0, 0.0, 50.0, 100.0]
 	for rx in inner_roads:
 		for bz in block_coords:
@@ -97,7 +218,6 @@ func _build_road_network() -> void:
 			seg_ew.rotation.y = PI * 0.5
 			road_network.add_child(seg_ew)
 
-	# Outer boulevard ring straights along X=±125 and Z=±125 (spanning -50, 0, +50 + connectors [81..107])
 	for rx in outer_ring:
 		for bz in [-50.0, 0.0, 50.0]:
 			var ring_ns := ROAD_STRAIGHT_SCENE.instantiate()
@@ -122,7 +242,6 @@ func _build_road_network() -> void:
 			conn_ew.scale = Vector3(1.0, 1.0, 26.0 / 38.0)
 			road_network.add_child(conn_ew)
 
-	# Four seamless 90-degree curved boulevard corners connecting ±125 outer loop
 	var curve_defs := [
 		{"pos": Vector3(107.0, 0.0, 107.0), "rot": 0.0},
 		{"pos": Vector3(-107.0, 0.0, 107.0), "rot": -PI * 0.5},
@@ -137,7 +256,6 @@ func _build_road_network() -> void:
 		rc.rotation.y = cd["rot"]
 		road_network.add_child(rc)
 
-	# Outer district perimeter energy barriers along ±131.5m avenues
 	for offset in [-50.0, 0.0, 50.0]:
 		for side in [-1.0, 1.0]:
 			var bar_ns := PROP_BARRIER_SCENE.instantiate()
@@ -190,7 +308,6 @@ func _setup_world_cells() -> void:
 		return
 	for cx in range(-2, 3):
 		for cz in range(-2, 3):
-			# Skip 4 far corners where perimeter curves sit
 			if abs(cx) == 2 and abs(cz) == 2:
 				continue
 			var coords := Vector2i(cx, cz)
@@ -249,11 +366,124 @@ func _spawn_selected_hero(spawn_pos: Vector3) -> void:
 	hero.mouse_capture_changed.connect(_on_mouse_capture_changed)
 	hero.health_changed.connect(_on_hero_health_changed)
 	hero.ability_cooldown_updated.connect(_on_ability_cooldown_updated)
+	hero.died.connect(_on_hero_died)
+	hero.respawned.connect(_on_hero_respawned)
+
 	var ab := hero.get_node_or_null("HeroAbility") as HeroAbility
 	if ab:
 		ab.state_badge_changed.connect(_on_ability_state_badge_changed)
+	if hero.weapon_manager:
+		hero.weapon_manager.weapon_changed.connect(_on_weapon_changed)
+		hero.weapon_manager.ammo_changed.connect(_on_ammo_changed)
+		hero.weapon_manager.hit_confirmed.connect(_on_weapon_hit_confirmed)
+		var cw := hero.weapon_manager.get_current_weapon()
+		if cw:
+			_on_weapon_changed(cw, hero.weapon_manager.get_current_ammo(), cw.mag_size)
+
 	_refresh_hud_initial()
 	_on_mouse_capture_changed(Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED)
+
+
+func respawn_player() -> void:
+	if not hero or not is_instance_valid(hero):
+		return
+	var spawn_pos := hero_spawn_point.global_position if hero_spawn_point else Vector3(0.0, 0.14, 12.5)
+	hero.respawn_at(spawn_pos)
+	if death_overlay:
+		death_overlay.visible = false
+	if boss_hud_panel:
+		boss_hud_panel.visible = false
+	if DisplayServer.get_name() != "headless":
+		hero.set_mouse_captured(true)
+
+
+func _on_hero_died() -> void:
+	if death_overlay:
+		death_overlay.visible = true
+	if hud_status_badge:
+		hud_status_badge.text = "DEFEATED"
+		hud_status_badge.visible = true
+
+
+func _on_hero_respawned() -> void:
+	if death_overlay:
+		death_overlay.visible = false
+	if hud_status_badge:
+		hud_status_badge.visible = false
+	_show_toast("HERO RESPAWNED AT CENTRAL PLAZA", 2.2)
+
+
+func _on_weapon_changed(prof: WeaponProfile, ammo: int, mag_size: int) -> void:
+	if hud_weapon_name and prof:
+		hud_weapon_name.text = "[%d] %s" % [prof.slot_index, prof.display_name]
+		hud_weapon_name.add_theme_color_override("font_color", prof.beam_color)
+	_on_ammo_changed(ammo, mag_size, false)
+
+
+func _on_ammo_changed(ammo: int, mag_size: int, is_reloading: bool) -> void:
+	if not hud_ammo_label:
+		return
+	if is_reloading:
+		hud_ammo_label.text = "RELOADING..."
+		hud_ammo_label.add_theme_color_override("font_color", Color(1.0, 0.72, 0.25, 1.0))
+	else:
+		hud_ammo_label.text = "%d / %d" % [ammo, mag_size]
+		hud_ammo_label.add_theme_color_override("font_color", Color(1.0, 0.96, 0.85, 1.0))
+
+
+func _on_weapon_hit_confirmed(_damage: int, _was_kill: bool) -> void:
+	if not crosshair:
+		return
+	for rect in crosshair.get_children():
+		if rect is ColorRect:
+			(rect as ColorRect).color = Color(1.0, 0.3, 0.55, 1.0)
+	var t := Timer.new()
+	t.wait_time = 0.08
+	t.one_shot = true
+	t.autostart = true
+	crosshair.add_child(t)
+	t.timeout.connect(func():
+		if is_instance_valid(crosshair):
+			for rect in crosshair.get_children():
+				if rect is ColorRect:
+					(rect as ColorRect).color = Color(0.15, 0.95, 1.0, 0.8)
+		t.queue_free()
+	)
+
+
+func _on_objectives_updated(objs: Array[MissionObjective]) -> void:
+	if mission_list_box:
+		for c in mission_list_box.get_children():
+			c.queue_free()
+		for obj in objs:
+			var lbl := Label.new()
+			lbl.add_theme_font_size_override("font_size", 11)
+			if obj.is_completed():
+				lbl.text = "[DONE] %s" % obj.title
+				lbl.add_theme_color_override("font_color", Color(0.3, 0.95, 0.62, 0.95))
+			else:
+				lbl.text = "• %s (%d/%d)" % [obj.title, obj.current_count, obj.target_count]
+				lbl.add_theme_color_override("font_color", Color(0.95, 0.96, 1.0, 0.95))
+			mission_list_box.add_child(lbl)
+
+	if city_navigation:
+		city_navigation.set_active_objectives(objs)
+
+
+func _on_objective_completed(obj: MissionObjective) -> void:
+	_show_toast("COMPLETE: %s (%s)" % [obj.title, obj.reward_text], 3.2)
+
+
+func _on_all_objectives_completed() -> void:
+	_show_toast("ALL DISTRICT OBJECTIVES SECURED! CHALLENGE BOSS AT NORTH ARENA!", 4.5)
+
+
+func _show_toast(msg: String, duration: float = 2.8) -> void:
+	if not toast_banner:
+		return
+	toast_banner.text = msg
+	toast_banner.visible = true
+	_toast_timer = duration
 
 
 func get_active_hero_count() -> int:
@@ -310,9 +540,9 @@ func _on_mouse_capture_changed(captured: bool) -> void:
 	if not subtitle_label:
 		return
 	if captured:
-		subtitle_label.text = "WASD: Move | Shift: Sprint | Space: Jump | Q: Power | Tab: Hero Select | Esc: Free Mouse"
+		subtitle_label.text = "LMB/F: Fire | 1-4: Guns | R: Reload | Q: Power | Tab: Heroes"
 	else:
-		subtitle_label.text = "Mouse Free - Click to lock camera | Tab: Hero Select | Esc again: Quit"
+		subtitle_label.text = "Click: Lock Mouse | F: Fire | 1-4: Guns | Q: Power | Tab: Heroes"
 
 
 func _unhandled_input(event: InputEvent) -> void:
