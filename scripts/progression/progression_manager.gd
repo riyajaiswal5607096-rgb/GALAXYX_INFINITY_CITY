@@ -54,6 +54,11 @@ func _process(delta: float) -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_EXIT_TREE:
 		flush_playtime_and_save()
+		if what == NOTIFICATION_EXIT_TREE:
+			UISfx.cleanup()
+			if _sfx_player and is_instance_valid(_sfx_player):
+				_sfx_player.stop()
+				_sfx_player.stream = null
 
 
 func flush_playtime_and_save() -> void:

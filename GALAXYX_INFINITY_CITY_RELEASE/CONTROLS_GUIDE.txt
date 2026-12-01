@@ -1,0 +1,46 @@
+======================================================================
+  GALAXYX: INFINITY CITY — COMPLETE CONTROLS GUIDE
+======================================================================
+
+SINGLE-PLAYER CONTROLS (Story Campaign / Free Roam / Survival / Arena)
+----------------------------------------------------------------------
+* Move Forward / Back / Strafe  : W / S / A / D
+* Sprint                        : Left Shift (Hold)
+* Jump                          : Spacebar
+* Camera Look                   : Mouse (Click viewport to capture mouse)
+* Fire Weapon                   : Left Mouse Button (LMB) or F
+* Switch Weapons (1-4)          : 1 (Pulse Rifle), 2 (Plasma Blaster),
+                                  3 (Rapid Energy SMG), 4 (Precision Railgun)
+* Manual Reload                 : R
+* Hero Special Power            : Q
+* Pause / In-Game Settings      : Esc or P
+* Quick Hero Switch (Out of Pause): Tab
+
+GUARDIAN SHOWDOWN — 2P LOCAL SPLIT-SCREEN CONTROLS
+--------------------------------------------------
+PLAYER 1 (Left Viewport):
+* Move            : W / A / S / D
+* Look / Aim      : Mouse (or Mouse + Left Click Fire)
+* Fire            : Left Mouse Button (LMB) or F
+* Sprint / Jump   : Left Shift / Spacebar
+* Special Power   : Q
+* Switch Weapon   : Keys 1 - 4
+
+PLAYER 2 (Right Viewport — Controller OR Keyboard):
+* Gamepad (Slot 0): Left Stick Move, Right Stick Aim, RT/RB Fire, A Jump,
+                    L3 Sprint, Y/X Special Power, B/D-Pad Weapon Cycle
+* Keyboard Fallback:
+  - Move          : Arrow Keys (Up / Down / Left / Right)
+  - Turn Aim      : J (Left) / L (Right)
+  - Fire Weapon   : K
+  - Sprint        : I
+  - Jump          : Enter
+  - Special Power : O
+  - Cycle Weapon  : P
+* Match Pause     : Esc
+
+MENU & NAVIGATION SHORTCUTS
+---------------------------
+* Arrow Keys / Tab : Navigate Buttons
+* Enter / Space    : Activate Selected Button
+* Esc              : Close Modal / Resume / Pause

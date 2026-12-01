@@ -130,3 +130,63 @@ static func get_achievements() -> Array[Dictionary]:
 		{"id": "city_explorer", "title": "City Explorer", "desc": "Discover all 8 designated landmarks across both districts.", "stat": "landmarks_count", "target": 8, "xp": 200, "glyph": "CE", "color": Color(0.32, 0.88, 1.0)},
 		{"id": "legendary_hero", "title": "Legendary Hero", "desc": "Reach Player Level 5.", "stat": "level", "target": 5, "xp": 350, "glyph": "LH", "color": Color(1.0, 0.88, 0.25)},
 	]
+
+
+static func capture_session_snapshot() -> Dictionary:
+	var prog: Variant = pm()
+	if not prog:
+		return {"xp": 0, "kills": 0, "level": 1, "achs": [], "suits": [], "skins": []}
+	var d: Dictionary = prog.data
+	return {
+		"xp": int(d.get("total_xp", 0)),
+		"kills": int(d.get("enemies_eliminated", 0)),
+		"level": int(d.get("level", 1)),
+		"achs": (d.get("unlocked_achievements", []) as Array).duplicate(),
+		"suits": (d.get("unlocked_suits", []) as Array).duplicate(),
+		"skins": (d.get("unlocked_weapon_skins", []) as Array).duplicate(),
+	}
+
+
+static func diff_session_snapshot(snap: Dictionary) -> Dictionary:
+	var prog: Variant = pm()
+	if not prog or snap.is_empty():
+		return {"xp_gained": 0, "kills_gained": 0, "level": 1, "new_achs": [], "new_rewards": []}
+	var d: Dictionary = prog.data
+	var xp_gained: int = maxi(0, int(d.get("total_xp", 0)) - int(snap.get("xp", 0)))
+	var kills_gained: int = maxi(0, int(d.get("enemies_eliminated", 0)) - int(snap.get("kills", 0)))
+	var prev_achs: Array = snap.get("achs", [])
+	var new_achs: Array[String] = []
+	var ach_defs: Array[Dictionary] = get_achievements()
+	for aid_v in d.get("unlocked_achievements", []):
+		var aid: String = String(aid_v)
+		if not prev_achs.has(aid):
+			var title := aid
+			for a in ach_defs:
+				if String(a["id"]) == aid:
+					title = String(a["title"])
+					break
+			new_achs.append(title)
+	var new_rewards: Array[String] = []
+	var prev_suits: Array = snap.get("suits", [])
+	for sid_v in d.get("unlocked_suits", []):
+		var sid: String = String(sid_v)
+		if not prev_suits.has(sid):
+			for s in get_suits():
+				if String(s["id"]) == sid:
+					new_rewards.append("Suit: " + String(s["name"]))
+					break
+	var prev_skins: Array = snap.get("skins", [])
+	for wid_v in d.get("unlocked_weapon_skins", []):
+		var wid: String = String(wid_v)
+		if not prev_skins.has(wid):
+			for w in get_weapon_skins():
+				if String(w["id"]) == wid:
+					new_rewards.append("Weapon Skin: " + String(w["name"]))
+					break
+	return {
+		"xp_gained": xp_gained,
+		"kills_gained": kills_gained,
+		"level": int(d.get("level", 1)),
+		"new_achs": new_achs,
+		"new_rewards": new_rewards,
+	}

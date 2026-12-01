@@ -63,10 +63,22 @@ var is_game_over: bool = false
 
 var _wave_delay_timer: float = 0.0
 var _banner_timer: float = 0.0
+var pause_menu: PauseMenu = null
+var result_overlay: ResultOverlay = null
+var _session_snap: Dictionary = {}
 
 
 func _ready() -> void:
 	SettingsManager.apply_to_engine(get_tree())
+	_session_snap = ProgressionCatalog.capture_session_snapshot()
+	pause_menu = PauseMenu.new()
+	pause_menu.name = "PauseMenu"
+	pause_menu.mode_title_text = "ALIEN INVASION SURVIVAL"
+	pause_menu.custom_restart_callback = restart_survival
+	add_child(pause_menu)
+	result_overlay = ResultOverlay.new()
+	result_overlay.name = "ResultOverlay"
+	add_child(result_overlay)
 	_spawn_hero()
 	if restart_btn:
 		restart_btn.pressed.connect(restart_survival)
@@ -298,7 +310,29 @@ func _on_hero_died() -> void:
 	if final_stats_label:
 		final_stats_label.text = "WAVES REACHED: %d\nFINAL SCORE: %d\nTIME SURVIVED: %s" % [current_wave, score, _format_time(elapsed_time)]
 	if game_over_overlay:
+		game_over_overlay.modulate.a = 0.0
+		game_over_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		game_over_overlay.visible = true
+	if result_overlay:
+		var diff: Dictionary = ProgressionCatalog.diff_session_snapshot(_session_snap)
+		var hname: String = hero.hero_profile.display_name if hero and hero.hero_profile else "Guardian"
+		result_overlay.show_result({
+			"victory": false,
+			"badge": "SURVIVAL RUN COMPLETE",
+			"title": "FALLEN IN THE ARENA",
+			"subtitle": "%s defended Infinity Containment against escalating alien waves." % hname,
+			"stats": [
+				["ACTIVE HERO", hname],
+				["WAVES REACHED", "WAVE %d" % current_wave],
+				["FINAL SCORE", str(score)],
+				["TIME SURVIVED", _format_time(elapsed_time)],
+				["XP EARNED", "+%d XP (LV.%d)" % [int(diff.get("xp_gained", 0)), int(diff.get("level", 1))]],
+			],
+			"diff": diff,
+			"primary_text": "RETRY SURVIVAL",
+			"primary_cb": restart_survival,
+			"secondary_text": "MODE SELECT",
+		})
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	survival_game_over.emit(current_wave, score)
 
@@ -393,10 +427,8 @@ func _return_to_menu() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel"):
-		if Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED and hero:
-			hero.set_mouse_captured(false)
-		else:
-			_return_to_menu()
+	if event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_P):
+		if pause_menu and not is_game_over:
+			pause_menu.open_pause("ALIEN INVASION SURVIVAL", true)
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_TAB:
 		_return_to_menu()

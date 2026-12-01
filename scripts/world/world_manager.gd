@@ -75,6 +75,8 @@ var pedestrian_manager: CityPedestrianManager = null
 var enemy_spawner: EnemySpawnManager = null
 var mission_manager: MissionManager = null
 var story_overlay: StoryOverlay = null
+var pause_menu: PauseMenu = null
+var result_overlay: ResultOverlay = null
 
 var _spawned_once: bool = false
 var _toast_timer: float = 0.0
@@ -82,12 +84,16 @@ var _landmark_timer: float = 0.0
 var _connected_boss: VoidColossus = null
 var _active_mode: int = GameModeConfig.Mode.FREE_ROAM
 var _active_mission_idx: int = 0
+var _session_snap: Dictionary = {}
+var _session_start_msec: int = 0
 
 
 func _ready() -> void:
 	SettingsManager.apply_to_engine(get_tree())
 	_active_mode = GameModeConfig.get_active_mode()
 	_active_mission_idx = GameModeConfig.get_mission_idx()
+	_session_snap = ProgressionCatalog.capture_session_snapshot()
+	_session_start_msec = Time.get_ticks_msec()
 	_apply_quality_budgets()
 
 	_build_road_network()
@@ -103,6 +109,7 @@ func _ready() -> void:
 	_setup_city_life()
 	_spawn_world_powerups()
 	_setup_story_overlay()
+	_setup_pause_and_result_ui()
 	_setup_combat_and_missions()
 	_connect_ui_buttons()
 	_try_bind_boss()
@@ -126,18 +133,21 @@ func _ready() -> void:
 func _apply_quality_budgets() -> void:
 	var cfg := SettingsManager.load_settings()
 	var q: int = int(cfg.get("graphics_quality", 1))
-	if not streaming_manager:
-		return
-	match q:
-		0:
-			streaming_manager.full_load_radius = 75.0
-			streaming_manager.unload_radius = 105.0
-		2:
-			streaming_manager.full_load_radius = 110.0
-			streaming_manager.unload_radius = 142.0
-		_:
-			streaming_manager.full_load_radius = 90.0
-			streaming_manager.unload_radius = 122.0
+	if streaming_manager:
+		match q:
+			0:
+				streaming_manager.full_load_radius = 75.0
+				streaming_manager.unload_radius = 105.0
+			2:
+				streaming_manager.full_load_radius = 110.0
+				streaming_manager.unload_radius = 142.0
+			_:
+				streaming_manager.full_load_radius = 90.0
+				streaming_manager.unload_radius = 122.0
+	if traffic_manager:
+		traffic_manager.max_active_distance = 110.0 if q == 0 else (175.0 if q == 2 else 145.0)
+	if pedestrian_manager:
+		pedestrian_manager.max_active_distance = 60.0 if q == 0 else (96.0 if q == 2 else 82.0)
 
 
 func _get_initial_spawn_position() -> Vector3:
@@ -212,6 +222,22 @@ func _setup_story_overlay() -> void:
 	story_overlay.dismissed.connect(_on_story_overlay_dismissed)
 	story_overlay.next_mission_requested.connect(_on_next_campaign_mission_requested)
 	story_overlay.return_menu_requested.connect(_return_to_mode_select)
+
+
+func _setup_pause_and_result_ui() -> void:
+	pause_menu = PauseMenu.new()
+	pause_menu.name = "PauseMenu"
+	pause_menu.mode_title_text = "STORY CAMPAIGN" if _active_mode == GameModeConfig.Mode.STORY_CAMPAIGN else "CITY FREE ROAM"
+	add_child(pause_menu)
+
+	result_overlay = ResultOverlay.new()
+	result_overlay.name = "ResultOverlay"
+	add_child(result_overlay)
+
+
+func _format_session_time() -> String:
+	var sec: int = int(maxi(0, (Time.get_ticks_msec() - _session_start_msec) / 1000))
+	return "%02d:%02d" % [sec / 60, sec % 60]
 
 
 func _setup_combat_and_missions() -> void:
@@ -289,6 +315,27 @@ func _on_boss_defeated() -> void:
 	_show_toast("VICTORY! THE VOID COLOSSUS DEFEATED!", 4.5)
 	if mission_manager and mission_manager.is_campaign_mode:
 		mission_manager.on_boss_defeated_in_campaign()
+	elif result_overlay:
+		var diff: Dictionary = ProgressionCatalog.diff_session_snapshot(_session_snap)
+		var hname: String = hero.hero_profile.display_name if hero and hero.hero_profile else "Guardian"
+		result_overlay.show_result({
+			"victory": true,
+			"badge": "BOSS ENCOUNTER VICTORY",
+			"title": "THE VOID COLOSSUS DEFEATED",
+			"subtitle": "%s neutralized the apex threat in North Containment Arena." % hname,
+			"stats": [
+				["ACTIVE HERO", hname],
+				["TIME ELAPSED", _format_session_time()],
+				["ELIMINATIONS THIS SESSION", str(int(diff.get("kills_gained", 0)))],
+				["XP EARNED", "+%d XP (LV.%d)" % [int(diff.get("xp_gained", 0)), int(diff.get("level", 1))]],
+			],
+			"diff": diff,
+			"primary_text": "CONTINUE FREE ROAM",
+			"primary_cb": func():
+				if hero and DisplayServer.get_name() != "headless":
+					hero.set_mouse_captured(true),
+			"secondary_text": "MODE SELECT",
+		})
 
 
 func _on_campaign_briefing(tag: String, title: String, dialogue: String) -> void:
@@ -313,11 +360,31 @@ func _on_crystal_collected(crystal_idx: int, total_collected: int) -> void:
 
 
 func _on_campaign_mission_completed(mission_idx: int, title: String, summary: String, is_final: bool) -> void:
-	if story_overlay:
-		story_overlay.show_mission_complete(title, summary, is_final)
+	_active_mission_idx = mission_idx
 	if hero:
 		hero.set_mouse_captured(false)
-	_active_mission_idx = mission_idx
+	if result_overlay:
+		var diff: Dictionary = ProgressionCatalog.diff_session_snapshot(_session_snap)
+		var hname: String = hero.hero_profile.display_name if hero and hero.hero_profile else "Guardian"
+		var crystals: int = mission_manager.crystals_count if mission_manager else (mission_idx + 1)
+		result_overlay.show_result({
+			"victory": true,
+			"badge": "GALAXYX CAMPAIGN VICTORY" if is_final else "MISSION %d / 6 COMPLETE" % (mission_idx + 1),
+			"title": title,
+			"subtitle": summary,
+			"stats": [
+				["ACTIVE HERO", hname],
+				["ENERGY CRYSTALS", "%d / 6 RECOVERED" % crystals],
+				["TIME ELAPSED", _format_session_time()],
+				["XP EARNED", "+%d XP (LV.%d)" % [int(diff.get("xp_gained", 0)), int(diff.get("level", 1))]],
+			],
+			"diff": diff,
+			"primary_text": "REPLAY CAMPAIGN" if is_final else "NEXT MISSION",
+			"primary_cb": _on_next_campaign_mission_requested,
+			"secondary_text": "MODE SELECT",
+		})
+	elif story_overlay:
+		story_overlay.show_mission_complete(title, summary, is_final)
 
 
 func _on_next_campaign_mission_requested() -> void:
@@ -600,6 +667,8 @@ func respawn_player() -> void:
 	hero.respawn_at(spawn_pos)
 	if death_overlay:
 		death_overlay.visible = false
+	if result_overlay:
+		result_overlay.hide_result()
 	if boss_hud_panel:
 		boss_hud_panel.visible = false
 	if DisplayServer.get_name() != "headless":
@@ -608,15 +677,38 @@ func respawn_player() -> void:
 
 func _on_hero_died() -> void:
 	if death_overlay:
+		death_overlay.modulate.a = 0.0
+		death_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		death_overlay.visible = true
 	if hud_status_badge:
 		hud_status_badge.text = "DEFEATED"
 		hud_status_badge.visible = true
+	if result_overlay:
+		var diff: Dictionary = ProgressionCatalog.diff_session_snapshot(_session_snap)
+		var hname: String = hero.hero_profile.display_name if hero and hero.hero_profile else "Guardian"
+		result_overlay.show_result({
+			"victory": false,
+			"badge": "HERO INCAPACITATED",
+			"title": "GUARDIAN DOWN",
+			"subtitle": "%s fell in combat. Emergency teleportation beacon standing by at Central Plaza." % hname,
+			"stats": [
+				["ACTIVE HERO", hname],
+				["TIME ELAPSED", _format_session_time()],
+				["ELIMINATIONS", str(int(diff.get("kills_gained", 0)))],
+				["SESSION XP", "+%d XP (LV.%d)" % [int(diff.get("xp_gained", 0)), int(diff.get("level", 1))]],
+			],
+			"diff": diff,
+			"primary_text": "RESPAWN HERO",
+			"primary_cb": respawn_player,
+			"secondary_text": "MODE SELECT",
+		})
 
 
 func _on_hero_respawned() -> void:
 	if death_overlay:
 		death_overlay.visible = false
+	if result_overlay:
+		result_overlay.hide_result()
 	if hud_status_badge:
 		hud_status_badge.visible = false
 	_show_toast("HERO RESPAWNED AT CENTRAL PLAZA", 2.2)
@@ -752,17 +844,17 @@ func _on_mouse_capture_changed(captured: bool) -> void:
 	if not subtitle_label:
 		return
 	if captured:
-		subtitle_label.text = "LMB/F: Fire | 1-4: Guns | R: Reload | Q: Power | Tab: Heroes"
+		subtitle_label.text = "LMB/F: Fire | 1-4: Guns | R: Reload | Q: Power | Esc: Pause | Tab: Heroes"
 	else:
-		subtitle_label.text = "Click: Lock Mouse | F: Fire | 1-4: Guns | Q: Power | Tab: Heroes"
+		subtitle_label.text = "Click: Lock Mouse | F: Fire | Q: Power | Esc: Pause | Tab: Heroes"
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel"):
-		if Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED and hero:
-			hero.set_mouse_captured(false)
-		else:
-			get_tree().quit()
+	if event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_P):
+		if story_overlay and story_overlay.visible:
+			story_overlay.dismiss_overlay()
+		elif pause_menu and not (death_overlay and death_overlay.visible) and not (result_overlay and result_overlay._root.visible):
+			pause_menu.open_pause(pause_menu.mode_title_text, true)
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_TAB:
 		Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 		get_tree().change_scene_to_file(CHARACTER_SELECT_PATH)

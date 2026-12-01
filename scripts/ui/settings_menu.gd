@@ -37,6 +37,7 @@ func _ready() -> void:
 
 	_current = SettingsManager.load_settings()
 	_sync_ui_from_data()
+	UISfx.wire_tree(self, get_tree())
 
 	quality_option.item_selected.connect(_on_quality_selected)
 	master_slider.value_changed.connect(func(_v: float): _refresh_slider_labels())
@@ -116,7 +117,10 @@ func _on_reset_pressed() -> void:
 
 
 func _on_back_pressed() -> void:
-	if ResourceLoader.exists(MODE_SELECT_PATH):
+	var target: String = GameModeConfig.get_return_scene(MODE_SELECT_PATH)
+	if ResourceLoader.exists(target):
+		get_tree().change_scene_to_file(target)
+	elif ResourceLoader.exists(MODE_SELECT_PATH):
 		get_tree().change_scene_to_file(MODE_SELECT_PATH)
 	else:
 		get_tree().change_scene_to_file("res://scenes/ui/character_select.tscn")

@@ -1,6 +1,7 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="AudioStream" path="res://assets/audio/city/city_ambience.tres" id="1_ambience"]
+[ext_resource type="Script" path="res://scripts/world/ambient_audio_cleaner.gd" id="2_clean"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_twilight"]
 sky_top_color = Color(0.035, 0.065, 0.15, 1)
@@ -62,3 +63,4 @@ shadow_enabled = false
 stream = ExtResource("1_ambience")
 volume_db = -12.0
 autoplay = true
+script = ExtResource("2_clean")

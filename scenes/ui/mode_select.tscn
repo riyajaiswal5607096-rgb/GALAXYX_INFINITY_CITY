@@ -415,6 +415,6 @@ text = "TEST ARENA"
 
 [node name="QuitBtn" type="Button" parent="MainMargin/RootVBox/UtilityRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(120, 44)
+custom_minimum_size = Vector2(150, 44)
 layout_mode = 2
-text = "EXIT"
+text = "< MAIN MENU"

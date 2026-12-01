@@ -56,10 +56,22 @@ var match_over: bool = false
 var _p1_respawn_t: float = 0.0
 var _p2_respawn_t: float = 0.0
 var _feed_timer: float = 0.0
+var pause_menu: PauseMenu = null
+var result_overlay: ResultOverlay = null
+var _session_snap: Dictionary = {}
 
 
 func _ready() -> void:
 	SettingsManager.apply_to_engine(get_tree())
+	_session_snap = ProgressionCatalog.capture_session_snapshot()
+	pause_menu = PauseMenu.new()
+	pause_menu.name = "PauseMenu"
+	pause_menu.mode_title_text = "GUARDIAN SHOWDOWN — 2P"
+	pause_menu.custom_restart_callback = restart_match
+	add_child(pause_menu)
+	result_overlay = ResultOverlay.new()
+	result_overlay.name = "ResultOverlay"
+	add_child(result_overlay)
 	# Share a single World3D across left/right viewports and disable MSAA for UHD 620 FPS
 	vp1.msaa_3d = Viewport.MSAA_DISABLED
 	vp2.msaa_3d = Viewport.MSAA_DISABLED
@@ -116,10 +128,8 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
-		if Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED and hero_p1:
-			hero_p1.set_mouse_captured(false)
-		else:
-			_return_to_menu()
+		if pause_menu and not match_over:
+			pause_menu.open_pause("GUARDIAN SHOWDOWN — 2P", true)
 		return
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_TAB:
 		_return_to_menu()
@@ -276,17 +286,40 @@ func _resolve_timeout() -> void:
 
 func _finish_match(winner: int, title: String) -> void:
 	match_over = true
+	var p1_id: String = hero_p1.hero_profile.hero_id if hero_p1 and hero_p1.hero_profile else "hero_nova"
+	var p2_id: String = hero_p2.hero_profile.hero_id if hero_p2 and hero_p2.hero_profile else "volt_striker"
+	var p1_name: String = hero_p1.hero_profile.display_name if hero_p1 and hero_p1.hero_profile else "Player 1"
+	var p2_name: String = hero_p2.hero_profile.display_name if hero_p2 and hero_p2.hero_profile else "Player 2"
 	var pm: Variant = ProgressionCatalog.pm()
 	if pm:
-		var p1_id := hero_p1.hero_profile.hero_id if hero_p1 and hero_p1.hero_profile else "hero_nova"
-		var p2_id := hero_p2.hero_profile.hero_id if hero_p2 and hero_p2.hero_profile else "volt_striker"
 		pm.record_showdown_match(winner, p1_score, p2_score, p1_id, p2_id)
 	if victory_title:
 		victory_title.text = title
 	if victory_stats:
 		victory_stats.text = "FINAL SCORE:  P1  %d  —  %d  P2" % [p1_score, p2_score]
 	if victory_overlay:
+		victory_overlay.modulate.a = 0.0
+		victory_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		victory_overlay.visible = true
+	if result_overlay:
+		var diff: Dictionary = ProgressionCatalog.diff_session_snapshot(_session_snap)
+		var elapsed_s: int = int(maxf(0.0, MATCH_DURATION_SEC - time_remaining))
+		result_overlay.show_result({
+			"victory": true,
+			"badge": "2P GUARDIAN SHOWDOWN COMPLETE",
+			"title": title,
+			"subtitle": "P1 (%s)  vs  P2 (%s)" % [p1_name, p2_name],
+			"stats": [
+				["P1 • " + p1_name, "%d ELIMINATIONS" % p1_score],
+				["P2 • " + p2_name, "%d ELIMINATIONS" % p2_score],
+				["MATCH DURATION", "%02d:%02d" % [elapsed_s / 60, elapsed_s % 60]],
+				["XP EARNED", "+%d XP (LV.%d)" % [int(diff.get("xp_gained", 0)), int(diff.get("level", 1))]],
+			],
+			"diff": diff,
+			"primary_text": "REMATCH",
+			"primary_cb": restart_match,
+			"secondary_text": "MODE SELECT",
+		})
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	match_finished.emit(winner, p1_score, p2_score)
 

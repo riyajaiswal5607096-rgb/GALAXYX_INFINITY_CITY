@@ -1,0 +1,99 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/credits_screen.gd" id="1_cr"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.04, 0.065, 0.14, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 0.85, 1, 0.6)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[node name="CreditsScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_cr")
+
+[node name="Bg" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.03, 0.072, 1)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Card" type="PanelContainer" parent="Center"]
+custom_minimum_size = Vector2(820, 560)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="M" type="MarginContainer" parent="Center/Card"]
+layout_mode = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 24
+
+[node name="V" type="VBoxContainer" parent="Center/Card/M"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="Center/Card/M/V"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.92, 1, 1)
+theme_override_font_sizes/font_size = 28
+text = "GALAXYX: INFINITY CITY — CREDITS"
+horizontal_alignment = 1
+
+[node name="Sub" type="Label" parent="Center/Card/M/V"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.35, 0.78, 1)
+theme_override_font_sizes/font_size = 14
+text = "One Universe. Four Heroes. Infinite Battles.  •  Version 1.0 Release"
+horizontal_alignment = 1
+
+[node name="Body" type="Label" parent="Center/Card/M/V"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.86, 0.92, 1, 0.92)
+theme_override_font_sizes/font_size = 14
+text = "ORIGINAL GAME DESIGN, SYSTEMS & PROGRAMMING
+• Four Playable Superheroes: HeroNova, Volt Striker, Frost Guardian & Shadow X
+• Worlds: Infinity Central District & Quantum Industrial Docks (CityCell Streaming)
+• Modes: 6-Crystal Story Campaign, Alien Invasion Survival, Guardian Showdown 2P Split-Screen & City Free Roam
+• Systems: Weapons, Enemy AI, Void Colossus Boss, XP Progression, 20 Hero Suits, 10 Achievements & Top-10 Leaderboards
+
+TECHNOLOGY & OPEN ASSET ATTRIBUTIONS (CC0 / MIT)
+• Engine & Forward+ Vulkan Renderer: Godot Engine 4.7.2 Standard (MIT License)
+• Base Humanoid Anatomy & Expressions: MakeHuman Community / MPFB2 (CC0 1.0 Universal)
+• Core Locomotion Animation Library: Quaternius Universal Animation Library (CC0 1.0)
+• City PBR Textures, Materials & Procedural Sound Synthesis: Original CC0 Creations for GALAXYX: INFINITY CITY
+
+SPECIAL THANKS
+Built for Windows Desktop & Science Mela Live Interactive Demonstration (Intel UHD Graphics 620 Verified)."
+autowrap_mode = 2
+
+[node name="BackMainBtn" type="Button" parent="Center/Card/M/V"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 44)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "< BACK TO MAIN MENU"

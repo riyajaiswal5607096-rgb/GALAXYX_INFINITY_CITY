@@ -11,6 +11,7 @@ const ROUTES := [
 	{"id": "leaderboard", "label": "LEADERBOARD", "scene": "res://scenes/ui/leaderboard_screen.tscn"},
 ]
 
+const MAIN_MENU_SCENE := "res://scenes/ui/main_menu.tscn"
 const MODE_SELECT_SCENE := "res://scenes/ui/mode_select.tscn"
 
 
@@ -45,10 +46,17 @@ static func populate_top_bar(bar: HBoxContainer, active_id: String, host: Node) 
 	for c in bar.get_children():
 		c.queue_free()
 
+	var menu_btn := Button.new()
+	menu_btn.name = "BackToMainMenuBtn"
+	menu_btn.text = "< MAIN MENU"
+	menu_btn.custom_minimum_size = Vector2(124, 36)
+	menu_btn.pressed.connect(func(): host.get_tree().change_scene_to_file(MAIN_MENU_SCENE))
+	bar.add_child(menu_btn)
+
 	var back_btn := Button.new()
 	back_btn.name = "BackToModesBtn"
-	back_btn.text = "< MODE SELECT"
-	back_btn.custom_minimum_size = Vector2(132, 36)
+	back_btn.text = "MODE SELECT"
+	back_btn.custom_minimum_size = Vector2(120, 36)
 	back_btn.pressed.connect(func(): host.get_tree().change_scene_to_file(MODE_SELECT_SCENE))
 	bar.add_child(back_btn)
 
@@ -81,3 +89,5 @@ static func populate_top_bar(bar: HBoxContainer, active_id: String, host: Node) 
 	lv_lbl.add_theme_font_size_override("font_size", 13)
 	lv_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	bar.add_child(lv_lbl)
+
+	UISfx.wire_tree(host, host.get_tree())

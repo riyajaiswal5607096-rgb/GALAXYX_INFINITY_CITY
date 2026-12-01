@@ -96,6 +96,9 @@ func _spawn_pool() -> void:
 func _process(delta: float) -> void:
 	var player_pos := _target.global_position if (_target and is_instance_valid(_target)) else Vector3.ZERO
 	var t_now := float(Time.get_ticks_msec()) * 0.001
+	var max_dist_sq := max_active_distance * max_active_distance
+	var min_spacing_sq := min_vehicle_spacing * min_vehicle_spacing
+	var near_spacing_sq := (min_vehicle_spacing * 1.45) * (min_vehicle_spacing * 1.45)
 
 	for i in range(_vehicles.size()):
 		var v: Dictionary = _vehicles[i]
@@ -103,8 +106,9 @@ func _process(delta: float) -> void:
 		if not is_instance_valid(car):
 			continue
 
-		var dist_player := Vector2(car.global_position.x - player_pos.x, car.global_position.z - player_pos.z).length()
-		var should_be_active := dist_player <= max_active_distance
+		var dx := car.global_position.x - player_pos.x
+		var dz := car.global_position.z - player_pos.z
+		var should_be_active := (dx * dx + dz * dz) <= max_dist_sq
 		car.visible = should_be_active
 		v["active"] = should_be_active
 		if not should_be_active:
@@ -115,7 +119,7 @@ func _process(delta: float) -> void:
 		var target_wp := route[wp_idx]
 		var to_wp := target_wp - car.position
 		to_wp.y = 0.0
-		if to_wp.length() < 2.4:
+		if to_wp.length_squared() < 5.76:
 			wp_idx = (wp_idx + 1) % route.size()
 			v["wp_idx"] = wp_idx
 			target_wp = route[wp_idx]
@@ -137,11 +141,16 @@ func _process(delta: float) -> void:
 				continue
 			var delta_v := other.position - car.position
 			delta_v.y = 0.0
-			var d := delta_v.length()
-			if d < min_vehicle_spacing and fwd.dot(delta_v.normalized()) > 0.35:
+			var d_sq := delta_v.length_squared()
+			if d_sq > near_spacing_sq:
+				continue
+			var d := sqrt(maxf(d_sq, 0.0001))
+			var inv_d := 1.0 / d
+			var dot_f := fwd.x * (delta_v.x * inv_d) + fwd.z * (delta_v.z * inv_d)
+			if d_sq < min_spacing_sq and dot_f > 0.35:
 				desired_speed = 0.0
 				break
-			elif d < min_vehicle_spacing * 1.45 and fwd.dot(delta_v.normalized()) > 0.6:
+			elif dot_f > 0.6:
 				desired_speed = minf(desired_speed, float(v["base_speed"]) * 0.4)
 
 		v["speed"] = lerpf(float(v["speed"]), desired_speed, clampf(5.5 * delta, 0.0, 1.0))

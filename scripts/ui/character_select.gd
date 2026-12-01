@@ -69,6 +69,7 @@ func _ready() -> void:
 	_build_hero_list()
 	_connect_controls()
 	_select_hero(_selected_idx, false)
+	UISfx.wire_tree(self, get_tree())
 
 
 func _process(delta: float) -> void:

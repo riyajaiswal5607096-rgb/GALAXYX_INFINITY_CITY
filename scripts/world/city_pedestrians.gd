@@ -102,6 +102,10 @@ func _spawn_pool() -> void:
 
 		_npcs.append({
 			"node": npc,
+			"leg_l": npc.get_node_or_null("LegL") as Node3D,
+			"leg_r": npc.get_node_or_null("LegR") as Node3D,
+			"arm_l": arml,
+			"arm_r": armr,
 			"loop_idx": loop_idx,
 			"wp_idx": (corner + 1) % loop.size(),
 			"cw": (i % 2 == 0),
@@ -114,13 +118,15 @@ func _spawn_pool() -> void:
 
 func _process(delta: float) -> void:
 	var player_pos := _target.global_position if (_target and is_instance_valid(_target)) else Vector3.ZERO
+	var max_dist_sq := max_active_distance * max_active_distance
 
 	for n in _npcs:
 		var npc: Node3D = n["node"]
 		if not is_instance_valid(npc):
 			continue
-		var dist := Vector2(npc.global_position.x - player_pos.x, npc.global_position.z - player_pos.z).length()
-		var active := dist <= max_active_distance
+		var dx := npc.global_position.x - player_pos.x
+		var dz := npc.global_position.z - player_pos.z
+		var active := (dx * dx + dz * dz) <= max_dist_sq
 		npc.visible = active
 		n["active"] = active
 		if not active:
@@ -128,7 +134,7 @@ func _process(delta: float) -> void:
 
 		if float(n["idle_timer"]) > 0.0:
 			n["idle_timer"] = float(n["idle_timer"]) - delta
-			_animate_limbs(npc, 0.0, 0.0)
+			_animate_limbs(n, 0.0, 0.0)
 			continue
 
 		var loop: PackedVector3Array = _loops[int(n["loop_idx"])]
@@ -137,7 +143,7 @@ func _process(delta: float) -> void:
 		var to_wp := target_wp - npc.position
 		to_wp.y = 0.0
 
-		if to_wp.length() < 0.75:
+		if to_wp.length_squared() < 0.5625:
 			var step := 1 if bool(n["cw"]) else -1
 			wp_idx = posmod(wp_idx + step, loop.size())
 			n["wp_idx"] = wp_idx
@@ -153,15 +159,15 @@ func _process(delta: float) -> void:
 		npc.position += dir * float(n["speed"]) * delta
 		npc.position.y = 0.08
 		n["stride_phase"] = float(n["stride_phase"]) + delta * float(n["speed"]) * 4.8
-		_animate_limbs(npc, float(n["stride_phase"]), 1.0)
+		_animate_limbs(n, float(n["stride_phase"]), 1.0)
 
 
-func _animate_limbs(npc: Node3D, phase: float, amount: float) -> void:
+func _animate_limbs(n: Dictionary, phase: float, amount: float) -> void:
 	var swing := sin(phase) * 0.42 * amount
-	var leg_l := npc.get_node_or_null("LegL") as Node3D
-	var leg_r := npc.get_node_or_null("LegR") as Node3D
-	var arm_l := npc.get_node_or_null("ArmL") as Node3D
-	var arm_r := npc.get_node_or_null("ArmR") as Node3D
+	var leg_l: Node3D = n["leg_l"]
+	var leg_r: Node3D = n["leg_r"]
+	var arm_l: Node3D = n["arm_l"]
+	var arm_r: Node3D = n["arm_r"]
 	if leg_l:
 		leg_l.rotation.x = swing
 	if leg_r:

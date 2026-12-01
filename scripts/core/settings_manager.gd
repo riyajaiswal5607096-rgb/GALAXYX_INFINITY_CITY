@@ -118,7 +118,9 @@ static func apply_to_engine(tree: SceneTree, data: Dictionary = {}) -> void:
 			Viewport.MSAA_2X,
 			Viewport.MSAA_4X,
 		]
+		var render_scales := [0.85, 1.0, 1.0]
 		tree.root.msaa_3d = msaa_modes[q]
+		tree.root.scaling_3d_scale = render_scales[q]
 		_apply_to_active_world(tree, s)
 
 
@@ -137,7 +139,7 @@ static func _apply_to_active_world(tree: SceneTree, s: Dictionary) -> void:
 		dir_light.directional_shadow_mode = (
 			DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if q == 2 else DirectionalLight3D.SHADOW_ORTHOGONAL
 		)
-		dir_light.directional_shadow_max_distance = 82.0 if q == 2 else 60.0
+		dir_light.directional_shadow_max_distance = 86.0 if q == 2 else (45.0 if q == 0 else 62.0)
 
 	var we := root_scene.find_child("WorldEnvironment", true, false) as WorldEnvironment
 	if we and we.environment:
@@ -148,3 +150,6 @@ static func _apply_to_active_world(tree: SceneTree, s: Dictionary) -> void:
 	if amb_player:
 		var mus_vol := clampf(float(s.get("music_volume", 0.75)), 0.0, 1.0)
 		amb_player.volume_db = -80.0 if (not ambient or mus_vol <= 0.01) else linear_to_db(mus_vol) - 9.0
+
+	if root_scene.has_method("_apply_quality_budgets"):
+		root_scene.call("_apply_quality_budgets")

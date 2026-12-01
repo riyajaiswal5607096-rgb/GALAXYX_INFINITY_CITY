@@ -49,6 +49,11 @@ func _ready() -> void:
 	_refresh_active_hero_banner()
 	_refresh_campaign_status()
 	_connect_signals()
+	UISfx.wire_tree(self, get_tree())
+	if continue_btn and not continue_btn.disabled:
+		continue_btn.grab_focus()
+	elif new_game_btn:
+		new_game_btn.grab_focus()
 
 
 func _populate_showdown_pickers() -> void:
@@ -109,6 +114,11 @@ func _refresh_campaign_status() -> void:
 			campaign_status_lbl.text = "Six-Crystal Story Arc • 6 Missions • Central City & Quantum Docks"
 
 
+func _go_sub(path: String) -> void:
+	GameModeConfig.set_return_scene("res://scenes/ui/mode_select.tscn")
+	get_tree().change_scene_to_file(path)
+
+
 func _connect_signals() -> void:
 	if continue_btn:
 		continue_btn.pressed.connect(start_continue_campaign)
@@ -121,25 +131,25 @@ func _connect_signals() -> void:
 	if free_roam_btn:
 		free_roam_btn.pressed.connect(start_free_roam)
 	if hero_custom_btn:
-		hero_custom_btn.pressed.connect(func(): get_tree().change_scene_to_file(CHAR_SELECT_SCENE))
+		hero_custom_btn.pressed.connect(func(): _go_sub(CHAR_SELECT_SCENE))
 	if settings_btn:
-		settings_btn.pressed.connect(func(): get_tree().change_scene_to_file(SETTINGS_SCENE))
+		settings_btn.pressed.connect(func(): _go_sub(SETTINGS_SCENE))
 	if test_arena_btn:
-		test_arena_btn.pressed.connect(func(): get_tree().change_scene_to_file(TEST_ARENA_SCENE))
+		test_arena_btn.pressed.connect(func(): _go_sub(TEST_ARENA_SCENE))
 	if quit_btn:
-		quit_btn.pressed.connect(func(): get_tree().quit())
+		quit_btn.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/ui/main_menu.tscn"))
 	if profile_nav_btn:
-		profile_nav_btn.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/ui/profile_screen.tscn"))
+		profile_nav_btn.pressed.connect(func(): _go_sub("res://scenes/ui/profile_screen.tscn"))
 	if suits_nav_btn:
-		suits_nav_btn.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/ui/suit_collection.tscn"))
+		suits_nav_btn.pressed.connect(func(): _go_sub("res://scenes/ui/suit_collection.tscn"))
 	if arsenal_nav_btn:
-		arsenal_nav_btn.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/ui/arsenal_screen.tscn"))
+		arsenal_nav_btn.pressed.connect(func(): _go_sub("res://scenes/ui/arsenal_screen.tscn"))
 	if crystals_nav_btn:
-		crystals_nav_btn.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/ui/crystal_collection.tscn"))
+		crystals_nav_btn.pressed.connect(func(): _go_sub("res://scenes/ui/crystal_collection.tscn"))
 	if ach_nav_btn:
-		ach_nav_btn.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/ui/achievements_screen.tscn"))
+		ach_nav_btn.pressed.connect(func(): _go_sub("res://scenes/ui/achievements_screen.tscn"))
 	if lb_nav_btn:
-		lb_nav_btn.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/ui/leaderboard_screen.tscn"))
+		lb_nav_btn.pressed.connect(func(): _go_sub("res://scenes/ui/leaderboard_screen.tscn"))
 
 
 func start_continue_campaign() -> void:

@@ -1,0 +1,392 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1_mm"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.04, 0.065, 0.14, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0, 0.85, 1, 0.5)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_primary"]
+bg_color = Color(0, 0.8, 0.98, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hot"]
+bg_color = Color(0.92, 0.22, 0.62, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xp"]
+bg_color = Color(0.18, 0.94, 1, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="MainMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_mm")
+
+[node name="BgBase" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.018, 0.028, 0.068, 1)
+
+[node name="AnimatedBackdrop" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="MainMargin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 38
+theme_override_constants/margin_top = 26
+theme_override_constants/margin_right = 38
+theme_override_constants/margin_bottom = 26
+
+[node name="RootVBox" type="VBoxContainer" parent="MainMargin"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="TopStatusRow" type="HBoxContainer" parent="MainMargin/RootVBox"]
+layout_mode = 2
+
+[node name="VersionBadge" type="Label" parent="MainMargin/RootVBox/TopStatusRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.35, 0.78, 0.92)
+theme_override_font_sizes/font_size = 13
+text = "GALAXYX INFINITY EDITION  •  v1.0 WINDOWS RELEASE"
+
+[node name="ProfilePill" type="VBoxContainer" parent="MainMargin/RootVBox/TopStatusRow"]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="LobbyStatusLabel" type="Label" parent="MainMargin/RootVBox/TopStatusRow/ProfilePill"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.25, 0.96, 1, 1)
+theme_override_font_sizes/font_size = 14
+text = "Guardian  •  LV.1 (0/150 XP)  •  HERO NOVA"
+horizontal_alignment = 2
+
+[node name="LobbyXpBar" type="ProgressBar" parent="MainMargin/RootVBox/TopStatusRow/ProfilePill"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 7)
+layout_mode = 2
+theme_override_styles/fill = SubResource("StyleBoxFlat_xp")
+value = 0.0
+show_percentage = false
+
+[node name="CenterSplit" type="HBoxContainer" parent="MainMargin/RootVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 28
+
+[node name="BrandColumn" type="VBoxContainer" parent="MainMargin/RootVBox/CenterSplit"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+theme_override_constants/separation = 12
+
+[node name="LogoOver" type="Label" parent="MainMargin/RootVBox/CenterSplit/BrandColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.32, 0.76, 1)
+theme_override_font_sizes/font_size = 15
+text = "SCI-FI 3D SUPERHERO ACTION ADVENTURE"
+
+[node name="MainLogoTitle" type="Label" parent="MainMargin/RootVBox/CenterSplit/BrandColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.94, 1, 1)
+theme_override_font_sizes/font_size = 46
+text = "GALAXYX:\nINFINITY CITY"
+
+[node name="MainTagline" type="Label" parent="MainMargin/RootVBox/CenterSplit/BrandColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.94, 1, 0.9)
+theme_override_font_sizes/font_size = 17
+text = "One Universe. Four Heroes. Infinite Battles."
+
+[node name="FeatureCard" type="PanelContainer" parent="MainMargin/RootVBox/CenterSplit/BrandColumn"]
+custom_minimum_size = Vector2(0, 140)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="M" type="MarginContainer" parent="MainMargin/RootVBox/CenterSplit/BrandColumn/FeatureCard"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 12
+
+[node name="V" type="VBoxContainer" parent="MainMargin/RootVBox/CenterSplit/BrandColumn/FeatureCard/M"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Hdr" type="Label" parent="MainMargin/RootVBox/CenterSplit/BrandColumn/FeatureCard/M/V"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.35, 1)
+theme_override_font_sizes/font_size = 14
+text = "UNIVERSE STATUS"
+
+[node name="CampaignHintLabel" type="Label" parent="MainMargin/RootVBox/CenterSplit/BrandColumn/FeatureCard/M/V"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.92, 1, 0.92)
+theme_override_font_sizes/font_size = 13
+text = "4 Heroes • 2 Districts • 6-Mission Story Campaign • Survival & 2P Split-Screen"
+autowrap_mode = 2
+
+[node name="Bullets" type="Label" parent="MainMargin/RootVBox/CenterSplit/BrandColumn/FeatureCard/M/V"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.82, 0.96, 0.86)
+theme_override_font_sizes/font_size = 12
+text = "• HeroNova, Volt Striker, Frost Guardian & Shadow X\n• Infinity Central District + Quantum Industrial Docks\n• Local Progression Save & Top-10 Offline Leaderboards"
+
+[node name="NavColumn" type="PanelContainer" parent="MainMargin/RootVBox/CenterSplit"]
+custom_minimum_size = Vector2(520, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="M" type="MarginContainer" parent="MainMargin/RootVBox/CenterSplit/NavColumn"]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 18
+
+[node name="V" type="VBoxContainer" parent="MainMargin/RootVBox/CenterSplit/NavColumn/M"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="PlayGameBtn" type="Button" parent="MainMargin/RootVBox/CenterSplit/NavColumn/M/V"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.02, 0.05, 0.1, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_primary")
+theme_override_styles/hover = SubResource("StyleBoxFlat_primary")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_primary")
+text = "PLAY GAME"
+
+[node name="CampaignRow" type="HBoxContainer" parent="MainMargin/RootVBox/CenterSplit/NavColumn/M/V"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="ContinueBtn" type="Button" parent="MainMargin/RootVBox/CenterSplit/NavColumn/M/V/CampaignRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.98, 1, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_hot")
+theme_override_styles/hover = SubResource("StyleBoxFlat_hot")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_hot")
+text = "CONTINUE CAMPAIGN"
+
+[node name="NewCampaignBtn" type="Button" parent="MainMargin/RootVBox/CenterSplit/NavColumn/M/V/CampaignRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(165, 42)
+layout_mode = 2
+text = "NEW CAMPAIGN"
+
+[node name="CoreRow" type="HBoxContainer" parent="MainMargin/RootVBox/CenterSplit/NavColumn/M/V"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="CharSelectBtn" type="Button" parent="MainMargin/RootVBox/CenterSplit/NavColumn/M/V/CoreRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "CHARACTER SELECTION"
+
+[node name="GameModesBtn" type="Button" parent="MainMargin/RootVBox/CenterSplit/NavColumn/M/V/CoreRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "GAME MODES"
+
+[node name="Sep" type="HSeparator" parent="MainMargin/RootVBox/CenterSplit/NavColumn/M/V"]
+layout_mode = 2
+
+[node name="ProgGrid" type="GridContainer" parent="MainMargin/RootVBox/CenterSplit/NavColumn/M/V"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
+columns = 2
+
+[node name="ProfileBtn" type="Button" parent="MainMargin/RootVBox/CenterSplit/NavColumn/M/V/ProgGrid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "PLAYER PROFILE"
+
+[node name="SuitBtnSpacer" type="Button" parent="MainMargin/RootVBox/CenterSplit/NavColumn/M/V/ProgGrid"]
+visible = false
+layout_mode = 2
+
+[node name="SuitsBtn" type="Button" parent="MainMargin/RootVBox/CenterSplit/NavColumn/M/V/ProgGrid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "SUIT COLLECTION"
+
+[node name="ArsenalBtn" type="Button" parent="MainMargin/RootVBox/CenterSplit/NavColumn/M/V/ProgGrid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "ARSENAL & POWERS"
+
+[node name="CrystalsBtn" type="Button" parent="MainMargin/RootVBox/CenterSplit/NavColumn/M/V/ProgGrid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "CRYSTAL COLLECTION"
+
+[node name="AchievementsBtn" type="Button" parent="MainMargin/RootVBox/CenterSplit/NavColumn/M/V/ProgGrid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "ACHIEVEMENTS"
+
+[node name="LeaderboardsBtn" type="Button" parent="MainMargin/RootVBox/CenterSplit/NavColumn/M/V/ProgGrid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "LEADERBOARDS"
+
+[node name="SysRow" type="HBoxContainer" parent="MainMargin/RootVBox/CenterSplit/NavColumn/M/V"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="SettingsBtn" type="Button" parent="MainMargin/RootVBox/CenterSplit/NavColumn/M/V/SysRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "SETTINGS"
+
+[node name="CreditsBtn" type="Button" parent="MainMargin/RootVBox/CenterSplit/NavColumn/M/V/SysRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "CREDITS"
+
+[node name="ExitBtn" type="Button" parent="MainMargin/RootVBox/CenterSplit/NavColumn/M/V/SysRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(130, 40)
+layout_mode = 2
+text = "EXIT GAME"
+
+[node name="ConfirmNewModal" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.015, 0.02, 0.05, 0.85)
+
+[node name="Center" type="CenterContainer" parent="ConfirmNewModal"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Card" type="PanelContainer" parent="ConfirmNewModal/Center"]
+custom_minimum_size = Vector2(520, 230)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="M" type="MarginContainer" parent="ConfirmNewModal/Center/Card"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 20
+
+[node name="V" type="VBoxContainer" parent="ConfirmNewModal/Center/Card/M"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="CTitle" type="Label" parent="ConfirmNewModal/Center/Card/M/V"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.35, 1)
+theme_override_font_sizes/font_size = 20
+text = "START NEW STORY CAMPAIGN?"
+horizontal_alignment = 1
+
+[node name="CDesc" type="Label" parent="ConfirmNewModal/Center/Card/M/V"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.92, 1, 0.92)
+theme_override_font_sizes/font_size = 13
+text = "Starting a New Campaign resets Story Mission progress back to Mission 1.\nYour Player Level, XP, Achievements, Leaderboards, and Unlocked Suits stay SAFE!"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Btns" type="HBoxContainer" parent="ConfirmNewModal/Center/Card/M/V"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="ConfirmNewYesBtn" type="Button" parent="ConfirmNewModal/Center/Card/M/V/Btns"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 40)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_hot")
+theme_override_styles/hover = SubResource("StyleBoxFlat_hot")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_hot")
+text = "RESET & START M1"
+
+[node name="ConfirmNewNoBtn" type="Button" parent="ConfirmNewModal/Center/Card/M/V/Btns"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 40)
+layout_mode = 2
+text = "CANCEL"

@@ -50,3 +50,16 @@ static func get_showdown_heroes() -> Dictionary:
 		res["p1_hero"] = String(cfg.get_value("showdown", "p1_hero", "hero_nova"))
 		res["p2_hero"] = String(cfg.get_value("showdown", "p2_hero", "volt_striker"))
 	return res
+
+
+static var _return_scene: String = "res://scenes/ui/main_menu.tscn"
+
+
+static func set_return_scene(path: String) -> void:
+	_return_scene = path
+
+
+static func get_return_scene(fallback: String = "res://scenes/ui/main_menu.tscn") -> String:
+	if _return_scene != "" and ResourceLoader.exists(_return_scene):
+		return _return_scene
+	return fallback

@@ -22,9 +22,14 @@ const CHARACTER_SELECT_PATH := "res://scenes/ui/character_select.tscn"
 
 var _hazard_timer: float = 0.0
 var _regen_timer: float = 0.0
+var pause_menu: PauseMenu = null
 
 
 func _ready() -> void:
+	pause_menu = PauseMenu.new()
+	pause_menu.name = "PauseMenu"
+	pause_menu.mode_title_text = "HERO TRAINING ARENA"
+	add_child(pause_menu)
 	_spawn_selected_hero()
 	print("GALAXYX: INFINITY CITY - Test Arena ready! Active Hero: ", hero.hero_profile.display_name if hero and hero.hero_profile else "HeroNova")
 	if hero:
@@ -91,11 +96,9 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel"):
-		if Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED and hero:
-			hero.set_mouse_captured(false)
-		else:
-			get_tree().quit()
+	if event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_P):
+		if pause_menu:
+			pause_menu.open_pause("HERO TRAINING ARENA", true)
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_TAB:
 		Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 		get_tree().change_scene_to_file(CHARACTER_SELECT_PATH)
@@ -146,6 +149,6 @@ func _on_mouse_capture_changed(captured: bool) -> void:
 	if not subtitle_label:
 		return
 	if captured:
-		subtitle_label.text = "WASD: Move | Shift: Sprint | Space: Jump | Q: Power | Tab: Hero Select | Esc: Free Mouse"
+		subtitle_label.text = "WASD: Move | Shift: Sprint | Space: Jump | Q: Power | Tab: Hero Select | Esc: Pause"
 	else:
-		subtitle_label.text = "Mouse Free - Click to lock camera | Tab: Hero Select | Esc again: Quit"
+		subtitle_label.text = "Mouse Free - Click to lock camera | Tab: Hero Select | Esc / P: Pause"

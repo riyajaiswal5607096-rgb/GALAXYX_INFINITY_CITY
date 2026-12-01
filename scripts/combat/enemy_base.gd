@@ -61,6 +61,8 @@ var _flash_timer: float = 0.0
 var _last_hit_precision: bool = false
 var _awarded_kill: bool = false
 var _sfx_player: AudioStreamPlayer3D = null
+var _los_timer: float = 0.0
+var _cached_los: bool = false
 
 
 func _ready() -> void:
@@ -355,18 +357,29 @@ func _can_detect_player() -> bool:
 		return false
 	if _player_ref.is_dead or _player_ref.is_cloaked:
 		return false
-	var d := global_position.distance_to(_player_ref.global_position)
-	if d > detection_range:
+	if global_position.distance_squared_to(_player_ref.global_position) > detection_range * detection_range:
+		_cached_los = false
 		return false
+	var now_sec := float(Time.get_ticks_msec()) * 0.001
+	if now_sec < _los_timer:
+		return _cached_los
+	_los_timer = now_sec + 0.14
 	# Check building wall LOS
 	var space := get_world_3d().direct_space_state
 	if space:
 		var from := global_position + Vector3(0.0, 1.1, 0.0)
 		var to := _player_ref.global_position + Vector3(0.0, 1.1, 0.0)
 		var q := PhysicsRayQueryParameters3D.create(from, to, 1)
-		if not space.intersect_ray(q).is_empty():
-			return false
+		_cached_los = space.intersect_ray(q).is_empty()
+		return _cached_los
+	_cached_los = true
 	return true
+
+
+func _exit_tree() -> void:
+	if _sfx_player and is_instance_valid(_sfx_player):
+		_sfx_player.stop()
+		_sfx_player.stream = null
 
 
 func _face_point(pt: Vector3, weight: float) -> void:
