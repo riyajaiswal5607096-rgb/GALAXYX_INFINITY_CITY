@@ -1,0 +1,123 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/world/infinity_city/roads/sidewalk_block_base.tscn" id="1_sidewalk"]
+[ext_resource type="PackedScene" path="res://scenes/world/infinity_city/props/prop_planter.tscn" id="2_planter"]
+[ext_resource type="PackedScene" path="res://scenes/world/infinity_city/props/prop_bench.tscn" id="3_bench"]
+[ext_resource type="PackedScene" path="res://scenes/world/infinity_city/props/prop_streetlight.tscn" id="4_light"]
+[ext_resource type="PackedScene" path="res://scenes/world/infinity_city/props/prop_street_sign.tscn" id="5_sign"]
+[ext_resource type="PackedScene" path="res://scenes/world/test_target.tscn" id="6_target"]
+[ext_resource type="Material" path="res://assets/materials/city/mat_building_cladding.tres" id="7_clad"]
+[ext_resource type="Material" path="res://assets/materials/city/mat_neon_cyan.tres" id="8_cyan"]
+[ext_resource type="Material" path="res://assets/materials/city/mat_neon_magenta.tres" id="9_magenta"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_dais"]
+height = 0.6
+radius = 4.2
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_dais"]
+material = ExtResource("7_clad")
+top_radius = 4.2
+bottom_radius = 4.6
+height = 0.45
+radial_segments = 8
+
+[sub_resource type="TorusMesh" id="TorusMesh_beacon"]
+material = ExtResource("8_cyan")
+inner_radius = 2.0
+outer_radius = 2.35
+rings = 24
+ring_segments = 8
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_obelisk"]
+material = ExtResource("8_cyan")
+top_radius = 0.15
+bottom_radius = 0.75
+height = 4.4
+radial_segments = 6
+
+[sub_resource type="TorusMesh" id="Capsule_or_Ring_unused"]
+
+[sub_resource type="TorusMesh" id="CylinderMesh_spawn_ring"]
+material = ExtResource("9_magenta")
+inner_radius = 1.55
+outer_radius = 1.78
+rings = 24
+ring_segments = 8
+
+[node name="BlockCentralPlaza" type="Node3D"]
+
+[node name="Sidewalk" parent="." instance=ExtResource("1_sidewalk")]
+
+[node name="PlazaMonument" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, -2)
+collision_layer = 1
+collision_mask = 0
+
+[node name="DaisCollider" type="CollisionShape3D" parent="PlazaMonument"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+shape = SubResource("CylinderShape3D_dais")
+
+[node name="DaisMesh" type="MeshInstance3D" parent="PlazaMonument"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.225, 0)
+mesh = SubResource("CylinderMesh_dais")
+
+[node name="PlazaRing" type="MeshInstance3D" parent="PlazaMonument"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+mesh = SubResource("TorusMesh_beacon")
+
+[node name="CenterObelisk" type="MeshInstance3D" parent="PlazaMonument"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
+mesh = SubResource("CylinderMesh_obelisk")
+
+[node name="PlazaLight" type="OmniLight3D" parent="PlazaMonument"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, 0)
+light_color = Color(0.25, 0.9, 1, 1)
+light_energy = 2.2
+omni_range = 18.0
+
+[node name="SpawnPadMarker" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, 12.5)
+mesh = SubResource("CylinderMesh_spawn_ring")
+
+[node name="PlanterNW" parent="." instance=ExtResource("2_planter")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0.08, -13)
+
+[node name="PlanterNE" parent="." instance=ExtResource("2_planter")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0.08, -13)
+
+[node name="PlanterSW" parent="." instance=ExtResource("2_planter")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0.08, 13)
+
+[node name="PlanterSE" parent="." instance=ExtResource("2_planter")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0.08, 13)
+
+[node name="BenchW" parent="." instance=ExtResource("3_bench")]
+transform = Transform3D(-4.37114e-08, 0, 1, 0, 1, 0, -1, 0, -4.37114e-08, -8.5, 0.08, -2)
+
+[node name="BenchE" parent="." instance=ExtResource("3_bench")]
+transform = Transform3D(-4.37114e-08, 0, -1, 0, 1, 0, 1, 0, -4.37114e-08, 8.5, 0.08, -2)
+
+[node name="BenchS1" parent="." instance=ExtResource("3_bench")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0.08, 9.5)
+
+[node name="BenchS2" parent="." instance=ExtResource("3_bench")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0.08, 9.5)
+
+[node name="LightNW" parent="." instance=ExtResource("4_light")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.6, 0.08, -17.6)
+
+[node name="LightNE" parent="." instance=ExtResource("4_light")]
+transform = Transform3D(-1, 0, -8.74228e-08, 0, 1, 0, 8.74228e-08, 0, -1, 17.6, 0.08, -17.6)
+
+[node name="LightSW" parent="." instance=ExtResource("4_light")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.6, 0.08, 17.6)
+
+[node name="LightSE" parent="." instance=ExtResource("4_light")]
+transform = Transform3D(-1, 0, -8.74228e-08, 0, 1, 0, 8.74228e-08, 0, -1, 17.6, 0.08, 17.6)
+
+[node name="PlazaSignN" parent="." instance=ExtResource("5_sign")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0.08, -17.5)
+
+[node name="CombatDroneEast" parent="." instance=ExtResource("6_target")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 0.08, 1.5)
+target_label = "CITY SECURITY DRONE"

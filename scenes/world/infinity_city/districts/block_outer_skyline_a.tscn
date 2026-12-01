@@ -1,0 +1,19 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/world/infinity_city/roads/sidewalk_block_base.tscn" id="1_sidewalk"]
+[ext_resource type="PackedScene" path="res://scenes/world/infinity_city/buildings/building_skyscraper_tall.tscn" id="2_sky"]
+[ext_resource type="PackedScene" path="res://scenes/world/infinity_city/buildings/building_medium_office.tscn" id="3_med"]
+[ext_resource type="PackedScene" path="res://scenes/world/infinity_city/props/prop_streetlight.tscn" id="4_light"]
+
+[node name="BlockOuterSkylineA" type="Node3D"]
+
+[node name="Sidewalk" parent="." instance=ExtResource("1_sidewalk")]
+
+[node name="TowerNorth" parent="." instance=ExtResource("2_sky")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.08, -6)
+
+[node name="TowerSouth" parent="." instance=ExtResource("3_med")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.08, 8)
+
+[node name="LightCorner" parent="." instance=ExtResource("4_light")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.6, 0.08, 17.6)

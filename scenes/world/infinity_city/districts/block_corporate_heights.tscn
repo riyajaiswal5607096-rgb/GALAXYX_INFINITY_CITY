@@ -1,0 +1,34 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/world/infinity_city/roads/sidewalk_block_base.tscn" id="1_sidewalk"]
+[ext_resource type="PackedScene" path="res://scenes/world/infinity_city/buildings/building_skyscraper_tall.tscn" id="2_sky"]
+[ext_resource type="PackedScene" path="res://scenes/world/infinity_city/buildings/building_medium_office.tscn" id="3_med"]
+[ext_resource type="PackedScene" path="res://scenes/world/infinity_city/buildings/building_commercial_small.tscn" id="4_comm"]
+[ext_resource type="PackedScene" path="res://scenes/world/infinity_city/props/prop_holo_billboard.tscn" id="5_holo"]
+[ext_resource type="PackedScene" path="res://scenes/world/infinity_city/props/prop_streetlight.tscn" id="6_light"]
+[ext_resource type="PackedScene" path="res://scenes/world/infinity_city/props/prop_planter.tscn" id="7_planter"]
+
+[node name="BlockCorporateHeights" type="Node3D"]
+
+[node name="Sidewalk" parent="." instance=ExtResource("1_sidewalk")]
+
+[node name="SkyscraperMain" parent="." instance=ExtResource("2_sky")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0.08, -7.5)
+
+[node name="OfficeEast" parent="." instance=ExtResource("3_med")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0.08, 8.5)
+
+[node name="CommercialSW" parent="." instance=ExtResource("4_comm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 0.08, 10.5)
+
+[node name="HoloBillboard" parent="." instance=ExtResource("5_holo")]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, 11.5, 0.08, -11.5)
+
+[node name="PlanterCorner" parent="." instance=ExtResource("7_planter")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0.08, -15)
+
+[node name="LightSW" parent="." instance=ExtResource("6_light")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.6, 0.08, 17.6)
+
+[node name="LightNE" parent="." instance=ExtResource("6_light")]
+transform = Transform3D(-1, 0, -8.74228e-08, 0, 1, 0, 8.74228e-08, 0, -1, 17.6, 0.08, -17.6)

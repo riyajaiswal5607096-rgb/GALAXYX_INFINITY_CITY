@@ -1,0 +1,240 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/world_manager.gd" id="1_world_mgr"]
+[ext_resource type="PackedScene" path="res://scenes/world/infinity_city/environment/city_environment.tscn" id="2_env"]
+[ext_resource type="Script" path="res://scripts/world/city_streaming.gd" id="3_streaming"]
+[ext_resource type="Script" path="res://scripts/world/city_navigation.gd" id="4_nav"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_safety"]
+size = Vector3(520, 0.4, 520)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_safety_floor"]
+albedo_color = Color(0.04, 0.055, 0.09, 1)
+roughness = 0.9
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_safety"]
+material = SubResource("StandardMaterial3D_safety_floor")
+size = Vector2(520, 520)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hud_panel"]
+bg_color = Color(0.035, 0.055, 0.105, 0.86)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 0.84, 0.96, 0.72)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp_fill"]
+bg_color = Color(0.15, 0.9, 0.56, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cd_fill"]
+bg_color = Color(0, 0.88, 1, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="InfinityCity" type="Node3D"]
+script = ExtResource("1_world_mgr")
+
+[node name="CityEnvironment" parent="." instance=ExtResource("2_env")]
+
+[node name="SafetyGround" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SafetyGround"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
+shape = SubResource("BoxShape3D_safety")
+
+[node name="SafetyMesh" type="MeshInstance3D" parent="SafetyGround"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, 0)
+mesh = SubResource("PlaneMesh_safety")
+
+[node name="HeroSpawnPoint" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 12.5)
+
+[node name="RoadNetwork" type="Node3D" parent="."]
+
+[node name="DistantSkyline" type="Node3D" parent="."]
+
+[node name="CityStreaming" type="Node3D" parent="."]
+script = ExtResource("3_streaming")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="TopLeftMargin" type="MarginContainer" parent="HUD"]
+offset_right = 720.0
+offset_bottom = 86.0
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 16
+
+[node name="TopLeftVBox" type="VBoxContainer" parent="HUD/TopLeftMargin"]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="HUD/TopLeftMargin/TopLeftVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.9, 1, 1)
+theme_override_font_sizes/font_size = 22
+text = "GALAXYX: INFINITY CITY"
+
+[node name="SubtitleLabel" type="Label" parent="HUD/TopLeftMargin/TopLeftVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.93, 1, 0.88)
+theme_override_font_sizes/font_size = 13
+text = "WASD: Move | Shift: Sprint | Space: Jump | Q: Power | Tab: Hero Select | Esc: Free Mouse"
+
+[node name="TopRightNavAnchor" type="MarginContainer" parent="HUD"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -224.0
+offset_bottom = 268.0
+grow_horizontal = 0
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 18
+
+[node name="NavPanel" type="PanelContainer" parent="HUD/TopRightNavAnchor"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_hud_panel")
+
+[node name="NavMargin" type="MarginContainer" parent="HUD/TopRightNavAnchor/NavPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+
+[node name="NavVBox" type="VBoxContainer" parent="HUD/TopRightNavAnchor/NavPanel/NavMargin"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="DistrictNameLabel" type="Label" parent="HUD/TopRightNavAnchor/NavPanel/NavMargin/NavVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.92, 1, 1)
+theme_override_font_sizes/font_size = 12
+text = "INFINITY CENTRAL DISTRICT"
+
+[node name="ZoneNameLabel" type="Label" parent="HUD/TopRightNavAnchor/NavPanel/NavMargin/NavVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.42, 0.76, 1)
+theme_override_font_sizes/font_size = 12
+text = "Central Plaza"
+
+[node name="MinimapWidget" type="Control" parent="HUD/TopRightNavAnchor/NavPanel/NavMargin/NavVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 160)
+layout_mode = 2
+script = ExtResource("4_nav")
+
+[node name="CoordsLabel" type="Label" parent="HUD/TopRightNavAnchor/NavPanel/NavMargin/NavVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.88, 0.96, 0.9)
+theme_override_font_sizes/font_size = 11
+text = "POS  X:+0  Z:+13"
+
+[node name="NearestLabel" type="Label" parent="HUD/TopRightNavAnchor/NavPanel/NavMargin/NavVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.95, 1, 0.95)
+theme_override_font_sizes/font_size = 11
+text = "NEAREST: Central Plaza (0m)"
+
+[node name="HeroHudAnchor" type="MarginContainer" parent="HUD"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -156.0
+offset_right = 370.0
+grow_vertical = 0
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_bottom = 18
+
+[node name="HeroHudPanel" type="PanelContainer" parent="HUD/HeroHudAnchor"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_hud_panel")
+
+[node name="HudMargin" type="MarginContainer" parent="HUD/HeroHudAnchor/HeroHudPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 10
+
+[node name="HudVBox" type="VBoxContainer" parent="HUD/HeroHudAnchor/HeroHudPanel/HudMargin"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="HeroRow" type="HBoxContainer" parent="HUD/HeroHudAnchor/HeroHudPanel/HudMargin/HudVBox"]
+layout_mode = 2
+
+[node name="HudHeroName" type="Label" parent="HUD/HeroHudAnchor/HeroHudPanel/HudMargin/HudVBox/HeroRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0, 0.92, 1, 1)
+theme_override_font_sizes/font_size = 16
+text = "HERO NOVA"
+
+[node name="HudHealthLabel" type="Label" parent="HUD/HeroHudAnchor/HeroHudPanel/HudMargin/HudVBox/HeroRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.96, 1, 1)
+theme_override_font_sizes/font_size = 14
+text = "100 / 100 HP"
+
+[node name="HudHealthBar" type="ProgressBar" parent="HUD/HeroHudAnchor/HeroHudPanel/HudMargin/HudVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+theme_override_styles/fill = SubResource("StyleBoxFlat_hp_fill")
+value = 100.0
+show_percentage = false
+
+[node name="AbilityRow" type="HBoxContainer" parent="HUD/HeroHudAnchor/HeroHudPanel/HudMargin/HudVBox"]
+layout_mode = 2
+
+[node name="HudAbilityName" type="Label" parent="HUD/HeroHudAnchor/HeroHudPanel/HudMargin/HudVBox/AbilityRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.88, 0.94, 1, 1)
+theme_override_font_sizes/font_size = 14
+text = "[Q] Energy Blast"
+
+[node name="HudCooldownLabel" type="Label" parent="HUD/HeroHudAnchor/HeroHudPanel/HudMargin/HudVBox/AbilityRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.2, 0.96, 1, 1)
+theme_override_font_sizes/font_size = 14
+text = "READY"
+
+[node name="HudCooldownBar" type="ProgressBar" parent="HUD/HeroHudAnchor/HeroHudPanel/HudMargin/HudVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+theme_override_styles/fill = SubResource("StyleBoxFlat_cd_fill")
+max_value = 3.0
+value = 3.0
+show_percentage = false
+
+[node name="HudStatusBadge" type="Label" parent="HUD/HeroHudAnchor/HeroHudPanel/HudMargin/HudVBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.35, 0.72, 1)
+theme_override_font_sizes/font_size = 12
+text = "ABILITY ACTIVE"

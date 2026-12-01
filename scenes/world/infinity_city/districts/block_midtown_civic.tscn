@@ -1,0 +1,37 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/world/infinity_city/roads/sidewalk_block_base.tscn" id="1_sidewalk"]
+[ext_resource type="PackedScene" path="res://scenes/world/infinity_city/buildings/building_medium_office.tscn" id="2_med"]
+[ext_resource type="PackedScene" path="res://scenes/world/infinity_city/buildings/building_commercial_small.tscn" id="3_comm"]
+[ext_resource type="PackedScene" path="res://scenes/world/infinity_city/props/prop_planter.tscn" id="4_planter"]
+[ext_resource type="PackedScene" path="res://scenes/world/infinity_city/props/prop_bench.tscn" id="5_bench"]
+[ext_resource type="PackedScene" path="res://scenes/world/infinity_city/props/prop_streetlight.tscn" id="6_light"]
+[ext_resource type="PackedScene" path="res://scenes/world/infinity_city/props/prop_street_sign.tscn" id="7_sign"]
+
+[node name="BlockMidtownCivic" type="Node3D"]
+
+[node name="Sidewalk" parent="." instance=ExtResource("1_sidewalk")]
+
+[node name="CivicTower" parent="." instance=ExtResource("2_med")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.08, 8)
+
+[node name="ServiceStation" parent="." instance=ExtResource("3_comm")]
+transform = Transform3D(-1, 0, -8.74228e-08, 0, 1, 0, 8.74228e-08, 0, -1, 9.5, 0.08, -9.5)
+
+[node name="PlazaBench" parent="." instance=ExtResource("5_bench")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0.08, 5)
+
+[node name="PlanterN" parent="." instance=ExtResource("4_planter")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0.08, -13)
+
+[node name="PlanterE" parent="." instance=ExtResource("4_planter")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0.08, 13)
+
+[node name="LightNW" parent="." instance=ExtResource("6_light")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.6, 0.08, -17.6)
+
+[node name="LightSE" parent="." instance=ExtResource("6_light")]
+transform = Transform3D(-1, 0, -8.74228e-08, 0, 1, 0, 8.74228e-08, 0, -1, 17.6, 0.08, 17.6)
+
+[node name="CornerSign" parent="." instance=ExtResource("7_sign")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0.08, -17)
