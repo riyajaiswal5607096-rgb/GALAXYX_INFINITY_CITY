@@ -455,13 +455,25 @@ theme_override_constants/separation = 6
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="DeployButton" type="Button" parent="MainMargin/RootVBox/ContentRow/RightPanel/RightMargin/RightVBox"]
+[node name="DeployRow" type="HBoxContainer" parent="MainMargin/RootVBox/ContentRow/RightPanel/RightMargin/RightVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="DeployButton" type="Button" parent="MainMargin/RootVBox/ContentRow/RightPanel/RightMargin/RightVBox/DeployRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.02, 0.05, 0.1, 1)
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 15
 theme_override_styles/normal = SubResource("StyleBoxFlat_deploy")
 theme_override_styles/hover = SubResource("StyleBoxFlat_deploy")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_deploy")
-text = "CONFIRM & ENTER ARENA"
+text = "CONFIRM & ENTER CITY"
+
+[node name="TestArenaButton" type="Button" parent="MainMargin/RootVBox/ContentRow/RightPanel/RightMargin/RightVBox/DeployRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "TEST ARENA"

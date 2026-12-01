@@ -6,6 +6,7 @@ extends Control
 
 signal hero_confirmed(hero_id: String, variant_idx: int, preset_idx: int)
 
+const CITY_SCENE_PATH := "res://scenes/world/infinity_city/infinity_city.tscn"
 const ARENA_SCENE_PATH := "res://scenes/world/test_arena.tscn"
 
 @onready var hero_list_box: VBoxContainer = %HeroListBox
@@ -31,6 +32,7 @@ const ARENA_SCENE_PATH := "res://scenes/world/test_arena.tscn"
 @onready var preview_root: Node3D = %HeroPreviewRoot
 @onready var podium_ring: CSGCylinder3D = %PodiumRing
 @onready var deploy_button: Button = %DeployButton
+@onready var test_arena_button: Button = get_node_or_null("%TestArenaButton")
 @onready var rotate_left_btn: Button = %RotateLeftBtn
 @onready var rotate_right_btn: Button = %RotateRightBtn
 @onready var reset_rot_btn: Button = %ResetRotBtn
@@ -74,6 +76,8 @@ func _process(delta: float) -> void:
 func _connect_controls() -> void:
 	if deploy_button:
 		deploy_button.pressed.connect(_on_deploy_pressed)
+	if test_arena_button:
+		test_arena_button.pressed.connect(_on_test_arena_pressed)
 	if rotate_left_btn:
 		rotate_left_btn.pressed.connect(func(): _target_yaw -= 0.65)
 	if rotate_right_btn:
@@ -285,6 +289,15 @@ func select_hero_by_id(hero_id: String) -> void:
 
 
 func _on_deploy_pressed() -> void:
+	if _heroes.is_empty():
+		return
+	var prof := _heroes[_selected_idx]
+	HeroDatabase.save_loadout(prof.hero_id, _variant_idx, _preset_idx)
+	hero_confirmed.emit(prof.hero_id, _variant_idx, _preset_idx)
+	get_tree().change_scene_to_file(CITY_SCENE_PATH)
+
+
+func _on_test_arena_pressed() -> void:
 	if _heroes.is_empty():
 		return
 	var prof := _heroes[_selected_idx]

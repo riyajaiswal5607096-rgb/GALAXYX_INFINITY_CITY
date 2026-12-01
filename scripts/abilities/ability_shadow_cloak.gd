@@ -24,7 +24,7 @@ func _process(delta: float) -> void:
 
 
 func _exit_tree() -> void:
-	_deactivate_cloak()
+	_deactivate_cloak(false)
 
 
 func is_cloak_active() -> bool:
@@ -38,18 +38,22 @@ func _execute() -> void:
 	_spawn_shadow_mist()
 
 
-func _deactivate_cloak() -> void:
+func _deactivate_cloak(spawn_vfx: bool = true) -> void:
 	if _active_timer <= 0.0 and (not hero or not hero.is_cloaked):
 		return
 	_active_timer = 0.0
 	if hero and is_instance_valid(hero):
 		hero.set_stealth_cloak(false)
-		_spawn_shadow_mist()
+		if spawn_vfx:
+			_spawn_shadow_mist()
 	state_badge_changed.emit("", false)
 
 
 func _spawn_shadow_mist() -> void:
-	if not hero or not is_instance_valid(hero) or not hero.get_parent():
+	if not hero or not is_instance_valid(hero) or not hero.is_inside_tree():
+		return
+	var parent := hero.get_parent()
+	if not parent or parent.is_queued_for_deletion():
 		return
 	var mist := CPUParticles3D.new()
 	mist.one_shot = true
