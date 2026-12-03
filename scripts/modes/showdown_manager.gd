@@ -80,6 +80,11 @@ func _ready() -> void:
 	var picks := GameModeConfig.get_showdown_heroes()
 	_spawn_duelist(1, String(picks.get("p1_hero", "hero_nova")), SPAWN_P1, -PI * 0.5)
 	_spawn_duelist(2, String(picks.get("p2_hero", "volt_striker")), SPAWN_P2, PI * 0.5)
+	if hero_p1 and hero_p1.player_camera:
+		hero_p1.player_camera.make_current()
+	var shud := get_node_or_null("SplitHUD")
+	if shud:
+		WeaponManager.ensure_hud_passthrough(shud)
 
 	if rematch_btn:
 		rematch_btn.pressed.connect(restart_match)
@@ -191,7 +196,11 @@ func _spawn_duelist(p_idx: int, hero_id: String, pos: Vector3, yaw: float) -> vo
 	world_root.add_child(h)
 	h.apply_customization(0 if p_idx == 1 else 1, 0)
 	_face_yaw(h, yaw)
+	if h.camera_pivot:
+		h.camera_pivot.position.y = 1.66
+		h.camera_pivot.rotation.x = deg_to_rad(-11.0)
 	if h.spring_arm:
+		h.spring_arm.spring_length = 3.9
 		h.spring_arm.collision_mask = 1
 
 	if p_idx == 1:

@@ -30,6 +30,9 @@ func _ready() -> void:
 	pause_menu.name = "PauseMenu"
 	pause_menu.mode_title_text = "HERO TRAINING ARENA"
 	add_child(pause_menu)
+	var thud := get_node_or_null("HUD")
+	if thud:
+		WeaponManager.ensure_hud_passthrough(thud)
 	_spawn_selected_hero()
 	print("GALAXYX: INFINITY CITY - Test Arena ready! Active Hero: ", hero.hero_profile.display_name if hero and hero.hero_profile else "HeroNova")
 	if hero:

@@ -9,6 +9,7 @@ SINGLE-PLAYER CONTROLS (Story Campaign / Free Roam / Survival / Arena)
 * Jump                          : Spacebar
 * Camera Look                   : Mouse (Click viewport to capture mouse)
 * Fire Weapon                   : Left Mouse Button (LMB) or F
+* Precision Aim Zoom            : Right Mouse Button (RMB) or V (Hold)
 * Switch Weapons (1-4)          : 1 (Pulse Rifle), 2 (Plasma Blaster),
                                   3 (Rapid Energy SMG), 4 (Precision Railgun)
 * Manual Reload                 : R

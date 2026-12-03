@@ -21,12 +21,12 @@ ability_description = "Releases a surging electric discharge that strikes nearby
 ability_cooldown = 3.5
 scene_path = "res://scenes/characters/volt_striker.tscn"
 accent_color = Color(0.18, 0.72, 1, 1)
-secondary_color = Color(0.5, 0.96, 1, 1)
+secondary_color = Color(1, 0.86, 0.18, 1)
 suit_variants = [{
 "armor_tint": Color(1, 1, 1, 1),
 "accent_tint": Color(0.18, 0.72, 1, 1),
 "name": "Storm Blue",
-"secondary_tint": Color(0.5, 0.96, 1, 1),
+"secondary_tint": Color(1, 0.86, 0.18, 1),
 "suit_tint": Color(1, 1, 1, 1)
 }, {
 "armor_tint": Color(1.4, 1.35, 0.65, 1),

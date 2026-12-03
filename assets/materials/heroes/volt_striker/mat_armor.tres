@@ -6,10 +6,10 @@
 
 [resource]
 resource_name = "Mat_Armor_VoltStriker"
-albedo_color = Color(0.55, 1.15, 2.2, 1)
+albedo_color = Color(0.24, 0.52, 0.95, 1)
 albedo_texture = ExtResource("1_alb")
-metallic = 0.78
-roughness = 1.0
+metallic = 0.65
+roughness = 0.85
 roughness_texture = ExtResource("3_rgh")
 normal_enabled = true
 normal_scale = 0.85

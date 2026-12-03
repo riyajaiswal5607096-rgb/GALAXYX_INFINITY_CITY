@@ -55,7 +55,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if not hero or not is_instance_valid(hero) or hero.is_dead or hero.preview_mode:
+	if not hero or not is_instance_valid(hero) or hero.is_dead or hero.preview_mode or get_tree().paused:
 		return
 
 	if _fire_cooldown > 0.0:
@@ -74,17 +74,21 @@ func _process(delta: float) -> void:
 	_recoil_offset = lerpf(_recoil_offset, 0.0, clampf(14.0 * delta, 0.0, 1.0))
 	_switch_anim_t = maxf(0.0, _switch_anim_t - delta * 4.5)
 	if _weapon_mount:
-		var drop := _switch_anim_t * -0.18
-		_weapon_mount.position = Vector3(0.32, 1.24 + drop, -0.34 + _recoil_offset)
+		var drop := _switch_anim_t * -0.15
+		_weapon_mount.position = Vector3(0.42, 1.06 + drop, -0.22 + _recoil_offset)
 		_weapon_mount.rotation.x = _recoil_offset * 1.4 - _switch_anim_t * 0.45
+
+	if not hero.can_process_combat_input():
+		hero.is_aiming = false
+		return
 
 	# Aim handling (RMB or fallback V for P1; Left Trigger for P2 gamepad)
 	if hero.player_index == 2:
 		hero.is_aiming = Input.get_connected_joypads().size() > 0 and Input.get_joy_axis(0, JOY_AXIS_TRIGGER_LEFT) > 0.4
 	else:
-		hero.is_aiming = Input.is_action_pressed("aim_weapon")
+		hero.is_aiming = Input.is_action_pressed("aim_weapon") or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) or Input.is_key_pressed(KEY_V)
 
-	# Continuous fire for automatic weapons
+	# Continuous fire for automatic weapons (works on LMB or F whenever gameplay is active)
 	var prof := get_current_weapon()
 	if prof and prof.automatic:
 		if hero.player_index == 2:
@@ -92,14 +96,22 @@ func _process(delta: float) -> void:
 			if Input.is_action_pressed("p2_fire") or pad_rt:
 				try_fire()
 		else:
-			var mouse_fire := Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED
-			var key_fire := Input.is_key_pressed(KEY_F)
-			if mouse_fire or key_fire:
+			var mouse_fire := Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and not _is_ui_button_focused()
+			var key_fire := Input.is_key_pressed(KEY_F) and not _is_ui_button_focused()
+			if mouse_fire or key_fire or Input.is_action_pressed("fire_weapon"):
 				try_fire()
 
 
+func _is_ui_button_focused() -> bool:
+	var vp := hero.get_viewport() if hero else null
+	if not vp:
+		return false
+	var fo := vp.gui_get_focus_owner()
+	return fo != null and fo.is_visible_in_tree() and (fo is BaseButton or fo is LineEdit or fo is OptionButton)
+
+
 func handle_input(event: InputEvent) -> void:
-	if not hero or hero.is_dead or hero.preview_mode:
+	if not hero or hero.is_dead or hero.preview_mode or not hero.can_process_combat_input():
 		return
 	if hero.player_index == 2:
 		if event.is_action_pressed("p2_weapon_next"):
@@ -123,10 +135,23 @@ func handle_input(event: InputEvent) -> void:
 		switch_weapon(posmod(current_index - 1, maxi(1, weapons.size())))
 	elif event.is_action_pressed("reload_weapon"):
 		reload()
-	elif event.is_action_pressed("fire_weapon"):
-		if event is InputEventMouseButton and Input.get_mouse_mode() != Input.MOUSE_MODE_CAPTURED:
-			return
+	elif event.is_action_pressed("fire_weapon") or (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
+		if _is_ui_button_focused():
+			hero.get_viewport().gui_release_focus()
 		try_fire()
+
+
+static func ensure_hud_passthrough(node: Node) -> void:
+	if not node:
+		return
+	if node is Control:
+		var ctrl := node as Control
+		# Keep actual interactive widgets & full-screen overlays untouched; let labels/panels/containers pass clicks cleanly
+		var nm: String = ctrl.name
+		if not (ctrl is BaseButton or ctrl is OptionButton or ctrl is Slider or ctrl is LineEdit or nm.ends_with("Overlay")):
+			ctrl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for ch in node.get_children():
+		ensure_hud_passthrough(ch)
 
 
 func get_current_weapon() -> WeaponProfile:
@@ -150,7 +175,7 @@ func switch_weapon(idx: int, instant: bool = false) -> void:
 	current_index = next_idx
 	is_reloading = false
 	_reload_timer = 0.0
-	_fire_cooldown = 0.08 if not instant else 0.0
+	_fire_cooldown = 0.03 if not instant else 0.0
 	_switch_anim_t = 0.0 if instant else 1.0
 	_refresh_weapon_visual()
 	var prof := get_current_weapon()
@@ -267,10 +292,16 @@ func _compute_aim_hit(prof: WeaponProfile) -> Dictionary:
 		dir = (dir + Vector3(randf_range(-rad, rad), randf_range(-rad, rad), randf_range(-rad, rad))).normalized()
 
 	var end_pos := origin + dir * prof.max_range
+	# Ensure third-person camera ray doesn't clip objects behind the hero before reaching hero plane
+	var hero_center := hero.global_position + Vector3(0.0, 1.35, 0.0)
+	var ray_start := origin
+	var cam_to_hero: float = (hero_center - origin).dot(dir)
+	if cam_to_hero > 0.35:
+		ray_start = origin + dir * maxf(0.0, cam_to_hero - 0.35)
 	var space := hero.get_world_3d().direct_space_state
 	var tmask: int = hero.pvp_target_mask if hero else (1 | 4)
 	if space:
-		var q := PhysicsRayQueryParameters3D.create(origin, end_pos, tmask)
+		var q := PhysicsRayQueryParameters3D.create(ray_start, end_pos, tmask)
 		q.collide_with_bodies = true
 		q.collide_with_areas = true
 		q.exclude = [hero.get_rid()]
@@ -320,23 +351,23 @@ func _build_weapon_mount() -> void:
 		return
 	_weapon_mount = Node3D.new()
 	_weapon_mount.name = "WeaponMount"
-	_weapon_mount.position = Vector3(0.32, 1.24, -0.34)
+	_weapon_mount.position = Vector3(0.42, 1.06, -0.22)
 	hero.visual_root.add_child(_weapon_mount)
 
 	_body_mesh = MeshInstance3D.new()
 	_body_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var bmesh := BoxMesh.new()
-	bmesh.size = Vector3(0.09, 0.14, 0.42)
+	bmesh.size = Vector3(0.048, 0.075, 0.28)
 	_body_mesh.mesh = bmesh
 	_weapon_mount.add_child(_body_mesh)
 
 	_barrel_mesh = MeshInstance3D.new()
 	_barrel_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_barrel_mesh.position = Vector3(0.0, 0.02, -0.32)
+	_barrel_mesh.position = Vector3(0.0, 0.01, -0.22)
 	var bar_mesh := CylinderMesh.new()
-	bar_mesh.top_radius = 0.024
-	bar_mesh.bottom_radius = 0.03
-	bar_mesh.height = 0.45
+	bar_mesh.top_radius = 0.011
+	bar_mesh.bottom_radius = 0.015
+	bar_mesh.height = 0.34
 	bar_mesh.radial_segments = 8
 	_barrel_mesh.rotation.x = PI * 0.5
 	_barrel_mesh.mesh = bar_mesh
@@ -344,14 +375,14 @@ func _build_weapon_mount() -> void:
 
 	_accent_mesh = MeshInstance3D.new()
 	_accent_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_accent_mesh.position = Vector3(0.0, 0.06, -0.05)
+	_accent_mesh.position = Vector3(0.0, 0.036, -0.04)
 	var amesh := BoxMesh.new()
-	amesh.size = Vector3(0.10, 0.03, 0.30)
+	amesh.size = Vector3(0.052, 0.014, 0.20)
 	_accent_mesh.mesh = amesh
 	_weapon_mount.add_child(_accent_mesh)
 
 	_muzzle_point = Marker3D.new()
-	_muzzle_point.position = Vector3(0.0, 0.02, -0.58)
+	_muzzle_point.position = Vector3(0.0, 0.01, -0.40)
 	_weapon_mount.add_child(_muzzle_point)
 
 	_muzzle_flash = MeshInstance3D.new()
@@ -426,33 +457,48 @@ func _trigger_muzzle_flash(col: Color) -> void:
 	var mat := (_muzzle_flash.mesh as SphereMesh).material as StandardMaterial3D
 	if mat:
 		mat.albedo_color = col
+	_muzzle_flash.scale = Vector3.ONE * 1.15
 	_muzzle_flash.visible = true
-	_muzzle_flash_timer = 0.055
+	_muzzle_flash_timer = 0.10
 
 
 func _spawn_beam_tracer(from_pos: Vector3, to_pos: Vector3, col: Color) -> void:
 	var world := hero.get_parent()
 	if not world or world.is_queued_for_deletion():
 		return
-	var im := ImmediateMesh.new()
+	var diff := to_pos - from_pos
+	var dist := diff.length()
+	if dist < 0.05:
+		return
+	var prof := get_current_weapon()
+	var rad := 0.062 if (prof and prof.weapon_id == "precision_railgun") else (0.026 if (prof and prof.weapon_id == "rapid_smg") else 0.038)
+
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = rad
+	cyl.bottom_radius = rad * 1.25
+	cyl.height = dist
+	cyl.radial_segments = 6
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = col
-	im.surface_begin(Mesh.PRIMITIVE_LINES, mat)
-	im.surface_add_vertex(from_pos)
-	im.surface_add_vertex(to_pos)
-	im.surface_end()
+	mat.albedo_color = Color(col.r, col.g, col.b, 0.92)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	cyl.material = mat
 
 	var mi := MeshInstance3D.new()
-	mi.mesh = im
+	mi.mesh = cyl
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	world.add_child(mi)
-	var t := Timer.new()
-	t.wait_time = 0.075
-	t.one_shot = true
-	t.autostart = true
-	mi.add_child(t)
-	t.timeout.connect(mi.queue_free)
+	var mid := (from_pos + to_pos) * 0.5
+	mi.global_position = mid
+	var up_dir := Vector3.RIGHT if absf(diff.normalized().dot(Vector3.UP)) > 0.96 else Vector3.UP
+	mi.look_at(to_pos, up_dir)
+	mi.rotate_object_local(Vector3.RIGHT, PI * 0.5)
+
+	var tw := mi.create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(mat, "albedo_color:a", 0.0, 0.14)
+	tw.tween_property(mi, "scale", Vector3(0.35, 1.0, 0.35), 0.14)
+	tw.chain().tween_callback(mi.queue_free)
 
 
 func _spawn_impact_sparks(pos: Vector3, col: Color) -> void:

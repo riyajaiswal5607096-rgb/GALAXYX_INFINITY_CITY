@@ -5,11 +5,11 @@
 
 [resource]
 resource_name = "Mat_Suit_FrostGuardian"
-albedo_color = Color(0.68, 0.78, 0.88, 1)
-metallic = 0.45
-roughness = 0.48
+albedo_color = Color(0.2, 0.28, 0.42, 1)
+metallic = 0.04
+roughness = 0.85
 roughness_texture = ExtResource("2_rgh")
 normal_enabled = true
-normal_scale = 0.75
+normal_scale = 0.7
 normal_texture = ExtResource("1_nrm")
 texture_filter = 5

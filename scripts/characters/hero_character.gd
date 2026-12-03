@@ -74,6 +74,8 @@ var _ability_node: Node = null
 var _sens_multiplier: float = 1.0
 var _active_powerups: Dictionary = {}
 var _powerup_halo: MeshInstance3D = null
+var _spawn_protection_timer: float = 0.0
+var _armor_rig: Node3D = null
 
 
 func _ready() -> void:
@@ -81,6 +83,18 @@ func _ready() -> void:
 	refresh_settings()
 	_apply_profile_stats()
 	_cache_base_materials()
+	var skel := find_child("Skeleton3D", true, false) as Skeleton3D
+	var hid: String = hero_profile.hero_id if hero_profile else "hero_nova"
+	_armor_rig = HeroArmorBuilder.attach_armor(self, skel, hid)
+	HeroArmorBuilder.apply_suit_colors(
+		_armor_rig,
+		hid,
+		Color.WHITE,
+		Color.WHITE,
+		hero_profile.accent_color if hero_profile else Color.CYAN,
+		hero_profile.secondary_color if hero_profile else Color.MAGENTA,
+		0
+	)
 	_setup_animation_tree()
 
 	if preview_mode:
@@ -116,8 +130,35 @@ func _unhandled_input(event: InputEvent) -> void:
 	process_player_input(event)
 
 
+func can_process_combat_input() -> bool:
+	if preview_mode or is_dead or not is_inside_tree():
+		return false
+	if get_tree().paused:
+		return false
+	var sc := get_tree().current_scene
+	if sc:
+		for ov_name in ["StoryOverlay", "PauseMenu", "ResultOverlay", "DeathOverlay", "GameOverOverlay", "VictoryOverlay"]:
+			var ov := sc.find_child(ov_name, true, false)
+			if ov:
+				if ov.has_node("PauseRoot") and ov.get_node("PauseRoot").visible:
+					return false
+				if ov.has_node("ResultRoot") and ov.get_node("ResultRoot").visible:
+					return false
+				if ov is CanvasItem and (ov as CanvasItem).visible:
+					return false
+	return true
+
+
+func grant_spawn_protection(duration: float = 4.0) -> void:
+	_spawn_protection_timer = maxf(_spawn_protection_timer, duration)
+
+
+func is_spawn_protected() -> bool:
+	return _spawn_protection_timer > 0.0
+
+
 func process_player_input(event: InputEvent) -> void:
-	if preview_mode or is_dead:
+	if preview_mode or is_dead or not can_process_combat_input():
 		return
 	if player_index == 2:
 		if event.is_action_pressed("p2_ability"):
@@ -127,8 +168,11 @@ func process_player_input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseMotion and Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
 		rotate_camera_by(event.relative)
-	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and Input.get_mouse_mode() != Input.MOUSE_MODE_CAPTURED:
-		set_mouse_captured(true)
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		if Input.get_mouse_mode() != Input.MOUSE_MODE_CAPTURED and DisplayServer.get_name() != "headless":
+			set_mouse_captured(true)
+		if weapon_manager:
+			weapon_manager.handle_input(event)
 	elif event.is_action_pressed("ability_cast"):
 		activate_ability()
 	elif weapon_manager:
@@ -155,6 +199,8 @@ func _physics_process(delta: float) -> void:
 	if global_position.y < -15.0:
 		global_position = _spawn_position + Vector3(0.0, 1.0, 0.0)
 		velocity = Vector3.ZERO
+	if _spawn_protection_timer > 0.0:
+		_spawn_protection_timer = maxf(0.0, _spawn_protection_timer - delta)
 	_update_powerups(delta)
 	_update_skeletal_animation(delta)
 	_update_camera_fov(delta)
@@ -233,9 +279,13 @@ func apply_suit_dict(variant: Dictionary, preset_idx: int = 0) -> void:
 		if eff_preset == 1:
 			mat_sec.emission_energy_multiplier *= 0.65
 
+	var hid: String = hero_profile.hero_id if hero_profile else "hero_nova"
+	HeroArmorBuilder.apply_suit_colors(_armor_rig, hid, suit_tint, armor_tint, accent_tint, secondary_tint, eff_preset)
+
 
 func set_stealth_cloak(active: bool, alpha: float = 0.24) -> void:
 	is_cloaked = active
+	HeroArmorBuilder.set_cloak(_armor_rig, active, alpha)
 	if not hero_mesh:
 		return
 	for i in range(_base_surface_materials.size()):

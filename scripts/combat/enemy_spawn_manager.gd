@@ -11,7 +11,7 @@ const ROBOT_SCENE := preload("res://scenes/combat/enemies/enemy_assault_robot.ts
 const ELITE_SCENE := preload("res://scenes/combat/enemies/enemy_elite_guardian.tscn")
 
 @export var max_active_enemies: int = 12
-@export var min_spawn_dist_from_player: float = 8.0
+@export var min_spawn_dist_from_player: float = 18.0
 @export var respawn_delay: float = 18.0
 
 var _streaming: CityStreamingManager = null
@@ -41,13 +41,13 @@ func set_player(player: Node3D) -> void:
 func _define_encounter_slots() -> void:
 	_slots.clear()
 	var defs := [
-		# Objective 1: Clear the Plaza (3 Combat Drones in Central Plaza cell (0,0))
-		{"slot": "plaza_drone_1", "zone": "plaza", "cell": Vector2i(0, 0), "type": "combat_drone", "pos": Vector3(11.0, 2.0, -5.0)},
-		{"slot": "plaza_drone_2", "zone": "plaza", "cell": Vector2i(0, 0), "type": "combat_drone", "pos": Vector3(-11.0, 2.0, -5.0)},
-		{"slot": "plaza_drone_3", "zone": "plaza", "cell": Vector2i(0, 0), "type": "combat_drone", "pos": Vector3(0.0, 2.0, -14.0)},
+		# Objective 1: Clear the Plaza (3 Combat Drones in Central Plaza cell (0,0), safe perimeter around spawn)
+		{"slot": "plaza_drone_1", "zone": "plaza", "cell": Vector2i(0, 0), "type": "combat_drone", "pos": Vector3(16.5, 2.0, -13.5)},
+		{"slot": "plaza_drone_2", "zone": "plaza", "cell": Vector2i(0, 0), "type": "combat_drone", "pos": Vector3(-16.5, 2.0, -13.5)},
+		{"slot": "plaza_drone_3", "zone": "plaza", "cell": Vector2i(0, 0), "type": "combat_drone", "pos": Vector3(0.0, 2.0, -21.0)},
 		# Objective 2: Protect the Command Hub (2 Assault Robots near Hub cell (0,1))
-		{"slot": "hub_robot_1", "zone": "hub", "cell": Vector2i(0, 1), "type": "assault_robot", "pos": Vector3(-6.5, 0.14, 32.0)},
-		{"slot": "hub_robot_2", "zone": "hub", "cell": Vector2i(0, 1), "type": "assault_robot", "pos": Vector3(6.5, 0.14, 32.0)},
+		{"slot": "hub_robot_1", "zone": "hub", "cell": Vector2i(0, 1), "type": "assault_robot", "pos": Vector3(-10.5, 0.14, 39.5)},
+		{"slot": "hub_robot_2", "zone": "hub", "cell": Vector2i(0, 1), "type": "assault_robot", "pos": Vector3(10.5, 0.14, 39.5)},
 		# Objective 3: Eliminate the Elite Guardian in Neon Shopping Street cell (1,0)
 		{"slot": "market_elite_1", "zone": "market", "cell": Vector2i(1, 0), "type": "elite_guardian", "pos": Vector3(50.0, 0.14, 2.0)},
 		# Side patrols: Verdant Cyber Park (-1,0) & Civic Sector (-1,1)

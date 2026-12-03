@@ -20,7 +20,7 @@ size = Vector3(1.2, 4.2, 42)
 size = Vector3(3.2, 2.2, 3.2)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_center"]
-size = Vector3(4.5, 1.1, 4.5)
+size = Vector3(4.6, 0.2, 4.6)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
 bg_color = Color(0.04, 0.065, 0.13, 0.84)
@@ -64,11 +64,13 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 theme_override_constants/separation = 0
 
 [node name="VPC1" type="SubViewportContainer" parent="SplitRow"]
 layout_mode = 2
 size_flags_horizontal = 3
+mouse_filter = 2
 stretch = true
 
 [node name="ViewportP1" type="SubViewport" parent="SplitRow/VPC1"]
@@ -96,17 +98,17 @@ size = Vector3(42, 0.6, 42)
 material = ExtResource("3_floor")
 
 [node name="CenterPlinthCol" type="CollisionShape3D" parent="SplitRow/VPC1/ViewportP1/ArenaWorld/ArenaGeometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
 shape = SubResource("BoxShape3D_center")
 
 [node name="CenterPlinthMesh" type="CSGBox3D" parent="SplitRow/VPC1/ViewportP1/ArenaWorld/ArenaGeometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
-size = Vector3(4.5, 1.1, 4.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+size = Vector3(4.6, 0.2, 4.6)
 material = ExtResource("4_wall")
 
 [node name="CenterGlow" type="CSGBox3D" parent="SplitRow/VPC1/ViewportP1/ArenaWorld/ArenaGeometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.14, 0)
-size = Vector3(4.7, 0.08, 4.7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, 0)
+size = Vector3(4.8, 0.05, 4.8)
 material = ExtResource("5_cyan")
 
 [node name="WallNorth" type="CollisionShape3D" parent="SplitRow/VPC1/ViewportP1/ArenaWorld/ArenaGeometry"]
@@ -194,11 +196,13 @@ material = ExtResource("4_wall")
 [node name="Divider" type="ColorRect" parent="SplitRow"]
 custom_minimum_size = Vector2(3, 0)
 layout_mode = 2
+mouse_filter = 2
 color = Color(0.15, 0.9, 1, 0.8)
 
 [node name="VPC2" type="SubViewportContainer" parent="SplitRow"]
 layout_mode = 2
 size_flags_horizontal = 3
+mouse_filter = 2
 stretch = true
 
 [node name="ViewportP2" type="SubViewport" parent="SplitRow/VPC2"]

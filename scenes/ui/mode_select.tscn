@@ -89,9 +89,9 @@ text = "GALAXYX: INFINITY CITY"
 
 [node name="TaglineLabel" type="Label" parent="MainMargin/RootVBox/HeaderRow/BrandVBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.84, 0.9, 1, 0.8)
+theme_override_colors/font_color = Color(0.84, 0.9, 1, 0.85)
 theme_override_font_sizes/font_size = 14
-text = "ONE UNIVERSE. FOUR HEROES. INFINITE BATTLES."
+text = "One Universe. Four Heroes. Infinite Battles."
 
 [node name="StatusStack" type="VBoxContainer" parent="MainMargin/RootVBox/HeaderRow"]
 layout_mode = 2

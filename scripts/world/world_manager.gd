@@ -112,9 +112,12 @@ func _ready() -> void:
 	_setup_pause_and_result_ui()
 	_setup_combat_and_missions()
 	_connect_ui_buttons()
+	if hud_layer:
+		WeaponManager.ensure_hud_passthrough(hud_layer)
 	_try_bind_boss()
 
 	if hero:
+		hero.grant_spawn_protection(4.0)
 		streaming_manager.set_target(hero)
 		if city_navigation:
 			city_navigation.bind_hud(hero, nav_district_label, nav_zone_label, nav_coords_label, nav_nearest_label, nav_obj_dist_label)
@@ -665,6 +668,7 @@ func respawn_player() -> void:
 		return
 	var spawn_pos := _get_initial_spawn_position()
 	hero.respawn_at(spawn_pos)
+	hero.grant_spawn_protection(4.0)
 	if death_overlay:
 		death_overlay.visible = false
 	if result_overlay:

@@ -18,10 +18,16 @@ var _mode: String = "briefing"
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	visible = false
 	_build_ui()
+
+
+func _exit_tree() -> void:
+	if visible and get_tree():
+		get_tree().paused = false
 
 
 func show_briefing(tag_text: String, title_text: String, dialogue_lines: String) -> void:
@@ -33,7 +39,9 @@ func show_briefing(tag_text: String, title_text: String, dialogue_lines: String)
 	_skip_btn.visible = true
 	_menu_btn.visible = false
 	visible = true
+	get_tree().paused = true
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+	_primary_btn.grab_focus()
 
 
 func show_mission_complete(title_text: String, summary_text: String, is_final: bool) -> void:
@@ -45,11 +53,17 @@ func show_mission_complete(title_text: String, summary_text: String, is_final: b
 	_skip_btn.visible = false
 	_menu_btn.visible = true
 	visible = true
+	get_tree().paused = true
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+	_primary_btn.grab_focus()
 
 
 func dismiss_overlay() -> void:
 	visible = false
+	if get_tree():
+		get_tree().paused = false
+	if get_viewport():
+		get_viewport().gui_release_focus()
 	if DisplayServer.get_name() != "headless":
 		Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 	dismissed.emit()
@@ -127,6 +141,8 @@ func _build_ui() -> void:
 	_menu_btn.custom_minimum_size = Vector2(140, 38)
 	_menu_btn.pressed.connect(func():
 		visible = false
+		if get_tree():
+			get_tree().paused = false
 		return_menu_requested.emit()
 	)
 	row.add_child(_menu_btn)
@@ -145,6 +161,8 @@ func _build_ui() -> void:
 			dismiss_overlay()
 		else:
 			visible = false
+			if get_tree():
+				get_tree().paused = false
 			next_mission_requested.emit()
 	)
 	row.add_child(_primary_btn)

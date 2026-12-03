@@ -18,11 +18,11 @@ const BOSS_SCENE := preload("res://scenes/combat/boss/void_colossus.tscn")
 const SPAWN_PADS := [
 	Vector3(-18.0, 0.25, -18.0),
 	Vector3(18.0, 0.25, -18.0),
-	Vector3(-18.0, 0.25, 18.0),
-	Vector3(18.0, 0.25, 18.0),
-	Vector3(0.0, 0.25, -19.5),
-	Vector3(-19.5, 0.25, 0.0),
-	Vector3(19.5, 0.25, 0.0),
+	Vector3(0.0, 0.25, -20.5),
+	Vector3(-11.0, 0.25, -19.5),
+	Vector3(11.0, 0.25, -19.5),
+	Vector3(-19.5, 0.25, -4.0),
+	Vector3(19.5, 0.25, -4.0),
 ]
 
 @onready var enemy_container: Node3D = $EnemyContainer
@@ -80,6 +80,11 @@ func _ready() -> void:
 	result_overlay.name = "ResultOverlay"
 	add_child(result_overlay)
 	_spawn_hero()
+	var hud_node := get_node_or_null("HUD")
+	if hud_node:
+		WeaponManager.ensure_hud_passthrough(hud_node)
+	if hero:
+		hero.grant_spawn_protection(3.5)
 	if restart_btn:
 		restart_btn.pressed.connect(restart_survival)
 	if menu_btn:
@@ -260,6 +265,7 @@ func _spawn_enemy_unit(enemy_type: String, spawn_pos: Vector3, idx: int) -> void
 		_on_unit_defeated(pts)
 	)
 	enemy_container.add_child(enemy)
+	enemy.apply_wave_scaling(current_wave)
 	enemies_remaining += 1
 
 

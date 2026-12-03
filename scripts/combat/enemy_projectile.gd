@@ -52,6 +52,9 @@ func _on_hit(node: Node) -> void:
 		return
 	if node and node.is_in_group("enemies"):
 		return
+	if node and node is HeroCharacter and (node as HeroCharacter).is_spawn_protected():
+		queue_free()
+		return
 	_impacted = true
 	if node and node is HeroCharacter:
 		(node as HeroCharacter).take_damage(damage)

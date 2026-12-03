@@ -81,6 +81,28 @@ func _ready() -> void:
 	_build_defense_bubble()
 	_setup_audio()
 	_refresh_bars()
+	# Stagger initial attack readiness so squads do not fire synchronized instant volleys
+	_attack_timer = maxf(_attack_timer, randf_range(0.9, 1.9))
+
+
+func apply_wave_scaling(wave_num: int) -> void:
+	if wave_num <= 1:
+		max_hp = maxi(35, int(round(float(max_hp) * 0.65)))
+		current_hp = max_hp
+		attack_damage = 4
+		attack_cooldown = 3.0
+		move_speed *= 0.65
+		_attack_timer = randf_range(1.8, 3.6)
+	elif wave_num == 2:
+		attack_damage = maxi(6, int(round(float(attack_damage) * 0.75)))
+		attack_cooldown = maxf(1.85, attack_cooldown * 1.2)
+		_attack_timer = randf_range(1.2, 2.4)
+	elif wave_num >= 4:
+		var boost: float = minf(1.35, 1.0 + float(wave_num - 3) * 0.08)
+		max_hp = int(round(float(max_hp) * boost))
+		current_hp = max_hp
+		attack_damage = int(round(float(attack_damage) * minf(1.25, boost)))
+	_refresh_bars()
 
 
 func _physics_process(delta: float) -> void:
@@ -249,7 +271,7 @@ func take_damage(raw_amount: int, source: String = "Attack") -> void:
 
 func _perform_attack() -> void:
 	_attack_timer = attack_cooldown
-	if not _player_ref or not is_instance_valid(_player_ref) or _player_ref.is_dead:
+	if not _player_ref or not is_instance_valid(_player_ref) or _player_ref.is_dead or _player_ref.is_spawn_protected():
 		return
 
 	var world := get_parent()

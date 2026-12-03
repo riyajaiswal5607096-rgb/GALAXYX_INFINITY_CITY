@@ -14,9 +14,9 @@
 
 ## 2. Five-to-Seven Minute Live Science Mela Demo Flow
 
-### Minute 0:00 – 1:00 | Main Menu & Project Vision
-- Start at the animated **Main Menu** (`MainMenu`).
-- Highlight the live Player Profile badge (`Callsign`, `Level`, `XP Progress Bar`) and clean keyboard/mouse sci-fi UI.
+### Minute 0:00 – 1:00 | 3D Hero Main Menu & Project Vision
+- Start at the cinematic **Main Menu** (`MainMenu`) featuring a live 3D Infinity City skyline backdrop, animated full-body 3D hero podium, and subtle sci-fi ambient audio.
+- Highlight the live Player Profile badge (`Callsign`, `Level`, `XP Progress Bar`), **PREVIEW NEXT HERO** cycler, and clean keyboard/mouse sci-fi UI.
 - Open **Credits** (`CreditsScreen`) briefly to note open CC0/MIT attributions and original design, then click **< BACK TO MAIN MENU**.
 
 ### Minute 1:00 – 2:15 | Asymmetric Superhero Roster & 3D Customization
@@ -39,7 +39,7 @@
 ### Minute 3:45 – 4:45 | Integrated GPU Optimization Demo (`Esc -> Settings`)
 - Press **`Esc`** to freeze gameplay cleanly in the **Pause Menu**.
 - Open **SETTINGS (IN-GAME)**: toggle **Graphics Quality** from **Medium** (`2X MSAA`, `1.0` scale, shadows ON) to **Low** (`MSAA Off`, `0.85x` resolution scaling, reduced streaming radius, shadows OFF) and hit **APPLY LIVE** — without reloading the city!
-- Highlight the measured hardware benchmark improvement on Intel UHD Graphics 620: switching to Low boosts Quantum Docks frame rate from **21.5 FPS -> 59.1 FPS**.
+- Highlight the measured hardware benchmark improvement on Intel UHD Graphics 620: switching to Low boosts Quantum Docks frame rate from **28.8 FPS -> 67.0 FPS**.
 
 ### Minute 4:45 – 6:30 | Interactive Finale — 2P Guardian Showdown or Survival
 - Press `Esc` -> **RETURN TO MODE SELECT**.

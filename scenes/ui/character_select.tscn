@@ -126,7 +126,7 @@ text = "Select your superhero, customize suit loadout, and drag the 3D viewport 
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.24, 0.64, 1)
 theme_override_font_sizes/font_size = 14
-text = "PHASE 1  •  4 HEROES READY"
+text = "One Universe. Four Heroes. Infinite Battles."
 vertical_alignment = 1
 
 [node name="ContentRow" type="HBoxContainer" parent="MainMargin/RootVBox"]

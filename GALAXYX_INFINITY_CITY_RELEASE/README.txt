@@ -41,9 +41,9 @@ EXPORT & LAUNCH INSTRUCTIONS
 
 GRAPHICS TIPS FOR INTEL UHD GRAPHICS 620
 ----------------------------------------
-* Medium Quality (Default): 1280x720, MSAA 2X, Orthogonal Shadows (~22-35 FPS).
+* Medium Quality (Default): 1280x720, MSAA 2X, Orthogonal Shadows (~28.8-39.2 FPS).
 * Low Quality (Max FPS): Disables MSAA & shadows and uses 0.85x render scale
-  for up to ~59 FPS on integrated GPUs. Toggle live anytime via Esc -> Settings.
+  for up to ~67.0 FPS on integrated GPUs. Toggle live anytime via Esc -> Settings.
 
 SAVE FILE LOCATION
 ------------------
